@@ -1,0 +1,269 @@
+
+<!--
+==================================================
+PROJECT: OFFICETECH COUNTDOWN
+AUTHOR: JAVIER BUELOHA SANI
+ROLE: Project Developer
+ORGANIZATION: OFFICETECH
+YEAR: 2026
+
+Copyright © 2026 JAVIER BUELOHA SANI.
+All rights reserved.
+
+Developed with AI assistance.
+==================================================
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d19">
+    <meta name="author" content="Javier Bueloha Sani">
+    <title>Officetech | Christmas & New Year Countdown</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="tv-page">
+
+    <div class="background-effects">
+        <div class="glow glow-one"></div>
+        <div class="glow glow-two"></div>
+    </div>
+
+    <!-- MAIN COUNTDOWN VIEW -->
+    <div id="countdown-view" class="countdown-view">
+
+        <header class="header">
+
+            <div class="logo-panel">
+                <img
+                    src="officetech.webp.png"
+                    alt="Officetech - Powered by Technology"
+                    class="company-logo"
+                >
+            </div>
+
+            <p class="company-caption">POWERED BY TECHNOLOGY</p>
+
+            <div class="brand">✦ SPECIAL MOMENTS ✦</div>
+            <p class="year-label">COUNTING DOWN TO THE CELEBRATIONS</p>
+
+            <nav class="top-navigation">
+                <button type="button" class="calendar-link" data-show-calendar>
+                    <span>▦</span> VIEW IMPORTANT DATES
+                </button>
+            </nav>
+
+        </header>
+
+        <main class="container">
+
+            <section class="intro">
+                <p class="eyebrow">THE MAGIC IS ALMOST HERE</p>
+                <h1>Something <span>special</span> is coming.</h1>
+            </section>
+
+            <section class="countdown-grid">
+
+                <article class="countdown-card christmas">
+                    <div class="card-icon">🎄</div>
+                    <p class="card-subtitle">DECEMBER 25</p>
+                    <h2>Christmas</h2>
+
+                    <p class="card-description">
+                        A time for joy, love and unforgettable memories.
+                    </p>
+
+                    <div class="timer">
+                        <div class="time-unit">
+                            <span id="christmas-days">00</span>
+                            <small>DAYS</small>
+                        </div>
+                        <div class="time-unit">
+                            <span id="christmas-hours">00</span>
+                            <small>HOURS</small>
+                        </div>
+                        <div class="time-unit">
+                            <span id="christmas-minutes">00</span>
+                            <small>MINUTES</small>
+                        </div>
+                        <div class="time-unit">
+                            <span id="christmas-seconds">00</span>
+                            <small>SECONDS</small>
+                        </div>
+                    </div>
+
+                    <p class="event-message" id="christmas-message">
+                        The countdown is on!
+                    </p>
+                </article>
+
+                <article class="countdown-card new-year">
+                    <div class="card-icon">🎆</div>
+                    <p class="card-subtitle">JANUARY 1</p>
+                    <h2>New Year</h2>
+
+                    <p class="card-description">
+                        A fresh start. New dreams. New possibilities.
+                    </p>
+
+                    <div class="timer">
+                        <div class="time-unit">
+                            <span id="newyear-days">00</span>
+                            <small>DAYS</small>
+                        </div>
+                        <div class="time-unit">
+                            <span id="newyear-hours">00</span>
+                            <small>HOURS</small>
+                        </div>
+                        <div class="time-unit">
+                            <span id="newyear-minutes">00</span>
+                            <small>MINUTES</small>
+                        </div>
+                        <div class="time-unit">
+                            <span id="newyear-seconds">00</span>
+                            <small>SECONDS</small>
+                        </div>
+                    </div>
+
+                    <p class="event-message" id="newyear-message">
+                        A new beginning is coming!
+                    </p>
+                </article>
+
+            </section>
+
+            <section class="bottom-section">
+                <p class="quote">
+                    "Every ending is a new beginning."
+                </p>
+
+                <div class="bottom-links">
+                    <button type="button" class="calendar-link" data-show-calendar>
+                        VIEW IMPORTANT DATES →
+                    </button>
+
+                    <button id="fullscreen-button" class="fullscreen-button">
+                        ⛶ ENTER FULL SCREEN
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            <p class="footer-company">OFFICETECH</p>
+            <p>Powered by Technology</p>
+            <p id="current-year"></p>
+        </footer>
+
+    </div>
+
+    <!-- IMPORTANT DATES VIEW -->
+    <section id="calendar-view" class="calendar-view" hidden>
+
+        <main class="calendar-container">
+
+            <header class="calendar-heading">
+
+                <div class="calendar-logo-panel">
+                    <img
+                        src="officetech.webp.png"
+                        alt="Officetech - Powered by Technology"
+                        class="calendar-logo"
+                    >
+                </div>
+
+                <div class="brand">✦ SPECIAL MOMENTS ✦</div>
+
+                <h1>Important <span>Dates</span></h1>
+
+                <p>
+                    Keep track of the special moments
+                    of the holiday season.
+                </p>
+
+            </header>
+
+            <section class="date-list">
+
+                <article class="date-item">
+                    <div class="date-icon">🎅</div>
+                    <div class="date-info">
+                        <h2>Christmas Eve</h2>
+                        <p>December 24</p>
+                    </div>
+                </article>
+
+                <article class="date-item">
+                    <div class="date-icon">🎄</div>
+                    <div class="date-info">
+                        <h2>Christmas Day</h2>
+                        <p>December 25</p>
+                    </div>
+                </article>
+
+                <article class="date-item">
+                    <div class="date-icon">🥂</div>
+                    <div class="date-info">
+                        <h2>New Year's Eve</h2>
+                        <p>December 31</p>
+                    </div>
+                </article>
+
+                <article class="date-item">
+                    <div class="date-icon">🎆</div>
+                    <div class="date-info">
+                        <h2>New Year's Day</h2>
+                        <p>January 1</p>
+                    </div>
+                </article>
+
+            </section>
+
+            <div class="calendar-actions">
+                <button type="button" class="back-link" data-show-countdown>
+                    ← BACK TO COUNTDOWN
+                </button>
+            </div>
+
+            <footer class="calendar-footer">
+                <p class="footer-company">OFFICETECH</p>
+                <p>Powered by Technology · 2026</p>
+            </footer>
+
+        </main>
+
+    </section>
+
+
+<!-- CELEBRATION ANIMATION -->
+<section id="celebration-overlay" class="celebration-overlay" hidden>
+
+    <div id="celebration-particles" class="celebration-particles"></div>
+
+    <div class="celebration-content">
+
+        <div id="celebration-icon" class="celebration-icon">🎄</div>
+
+        <p class="celebration-small">OFFICETECH PRESENTS</p>
+
+        <h1 id="celebration-title">MERRY CHRISTMAS!</h1>
+
+        <p id="celebration-message">
+            Wishing everyone joy, peace and happiness.
+        </p>
+
+        <button id="celebration-close" class="celebration-close">
+            CONTINUE
+        </button>
+
+    </div>
+
+</section>
+
+    <script src="script.js"></script>
+</body>
+</html>

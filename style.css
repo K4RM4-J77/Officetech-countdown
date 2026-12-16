@@ -1,0 +1,1267 @@
+
+/*
+==================================================
+PROJECT: OFFICETECH COUNTDOWN
+AUTHOR: JAVIER BUELOHA SANI
+ROLE: Project Developer
+ORGANIZATION: OFFICETECH
+YEAR: 2026
+
+Copyright © 2026 JAVIER BUELOHA SANI.
+All rights reserved.
+
+Developed with AI assistance.
+==================================================
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
+
+
+/* GENERAL SETTINGS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(27, 91, 139, 0.35),
+            transparent 38%
+        ),
+        radial-gradient(
+            ellipse at 85% 85%,
+            rgba(174, 125, 39, 0.20),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #080d19 0%,
+            #101d32 50%,
+            #080d19 100%
+        );
+
+    color: #ffffff;
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+}
+
+
+/* BACKGROUND EFFECTS */
+
+.background-effects {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.glow {
+    position: absolute;
+    width: 550px;
+    height: 550px;
+    border-radius: 50%;
+    filter: blur(125px);
+    opacity: 0.25;
+}
+
+.glow-one {
+    background: #176ba5;
+    top: -230px;
+    left: -180px;
+}
+
+.glow-two {
+    background: #b88b3d;
+    right: -200px;
+    bottom: -250px;
+}
+
+.countdown-view,
+.calendar-view {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* MAIN COUNTDOWN LAYOUT */
+
+.countdown-view {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* HEADER AND OFFICETECH LOGO */
+
+.header {
+    text-align: center;
+    padding: clamp(38px, 5vh, 75px) 20px 0;
+}
+
+.logo-panel {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #ffffff;
+    padding: 12px 22px;
+    border-radius: 16px;
+
+    box-shadow:
+        0 0 0 1px rgba(255,255,255,0.35),
+        0 12px 35px rgba(0,0,0,0.35);
+
+    margin-bottom: 12px;
+}
+
+.company-logo {
+    display: block;
+    width: clamp(230px, 26vw, 360px);
+    height: auto;
+    object-fit: contain;
+}
+
+.company-caption {
+    color: #c4d5e8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin-bottom: 18px;
+}
+
+.brand {
+    color: #f0d28e;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 5px;
+}
+
+.year-label {
+    margin-top: 10px;
+    color: #b4c0d2;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+
+/* NAVIGATION */
+
+.top-navigation {
+    display: flex;
+    justify-content: center;
+    margin: 18px auto 0;
+}
+
+.calendar-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 13px 24px;
+
+    border: 1px solid rgba(229,196,123,0.65);
+    border-radius: 30px;
+
+    background: rgba(229,196,123,0.12);
+    color: #ffe3a2;
+
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-decoration: none;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.calendar-link:hover {
+    background: #e5c47b;
+    color: #101827;
+    transform: translateY(-2px);
+}
+
+
+/* MAIN CONTAINER */
+
+.container {
+    width: min(1500px, 94%);
+    margin: auto;
+}
+
+
+/* INTRODUCTION */
+
+.intro {
+    text-align: center;
+    padding: 35px 10px;
+}
+
+.eyebrow {
+    color: #f0d28e;
+    font-size: 12px;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.intro h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 4vw, 62px);
+    font-weight: 600;
+}
+
+.intro h1 span {
+    color: #f0d28e;
+}
+
+
+/* COUNTDOWN CARDS */
+
+.countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px;
+}
+
+.countdown-card {
+    padding: 35px 25px;
+
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 22px;
+
+    text-align: center;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,0.09),
+        rgba(255,255,255,0.025)
+    );
+
+    backdrop-filter: blur(14px);
+
+    box-shadow: 0 18px 45px rgba(0,0,0,0.18);
+}
+
+.card-icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.card-subtitle {
+    color: #f0d28e;
+    font-size: 12px;
+    letter-spacing: 4px;
+    font-weight: 800;
+}
+
+.countdown-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 3vw, 46px);
+    margin-top: 8px;
+}
+
+.card-description {
+    color: #c1ccda;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+
+/* COUNTDOWN TIMER */
+
+.timer {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 38px;
+}
+
+.time-unit {
+    padding: 12px 2px;
+}
+
+.time-unit span {
+    display: block;
+    font-size: clamp(42px, 5vw, 76px);
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -3px;
+
+    color: #ffe3a2;
+    font-variant-numeric: tabular-nums;
+
+    text-shadow: 0 0 25px rgba(229,196,123,0.25);
+}
+
+.time-unit small {
+    display: block;
+    color: #c0cad8;
+    font-size: 11px;
+    margin-top: 14px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+
+/* NEW YEAR COLORS */
+
+.new-year .time-unit span {
+    color: #9bd7ff;
+    text-shadow: 0 0 25px rgba(141,200,240,0.25);
+}
+
+.new-year .card-subtitle {
+    color: #9bd7ff;
+}
+
+.new-year .event-message {
+    color: #9bd7ff;
+}
+
+
+/* EVENT MESSAGES */
+
+.event-message {
+    margin-top: 25px;
+    font-size: 13px;
+    color: #f0d28e;
+    letter-spacing: 1px;
+}
+
+
+/* BOTTOM SECTION */
+
+.bottom-section {
+    text-align: center;
+    padding: 35px 10px 20px;
+}
+
+.quote {
+    color: #d0d8e4;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-style: italic;
+}
+
+.bottom-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
+
+
+/* FULL SCREEN BUTTON */
+
+.fullscreen-button {
+    color: #ffe3a2;
+
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+
+    background: rgba(229,196,123,0.10);
+
+    border: 1px solid rgba(229,196,123,0.5);
+    border-radius: 25px;
+
+    padding: 12px 20px;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.fullscreen-button:hover {
+    color: #101827;
+    background: #e5c47b;
+}
+
+
+/* MAIN FOOTER */
+
+footer {
+    text-align: center;
+    padding: 15px;
+    color: #aab6c7;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+.footer-company {
+    color: #f0d28e;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+
+/* IMPORTANT DATES VIEW */
+
+.calendar-view {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 35px 20px;
+}
+
+.calendar-container {
+    width: min(850px, 90%);
+    margin: auto;
+}
+
+.calendar-heading {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.calendar-logo-panel {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #ffffff;
+    padding: 10px 20px;
+    border-radius: 15px;
+
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+
+    margin-bottom: 20px;
+}
+
+.calendar-logo {
+    display: block;
+    width: clamp(200px, 25vw, 300px);
+    height: auto;
+    object-fit: contain;
+}
+
+.calendar-heading h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(35px, 5vw, 55px);
+    margin: 15px 0;
+}
+
+.calendar-heading h1 span {
+    color: #f0d28e;
+}
+
+.calendar-heading p {
+    color: #c1ccda;
+    line-height: 1.7;
+}
+
+
+/* CALENDAR DATES */
+
+.date-list {
+    display: grid;
+    gap: 15px;
+}
+
+.date-item {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+
+    padding: 22px;
+
+    background: rgba(255,255,255,0.07);
+
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 15px;
+}
+
+.date-icon {
+    font-size: 35px;
+}
+
+.date-info h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.date-info p {
+    color: #c1ccda;
+    font-size: 13px;
+}
+
+
+/* BACK TO COUNTDOWN */
+
+.calendar-actions {
+    text-align: center;
+}
+
+.back-link {
+    display: inline-block;
+
+    margin-top: 35px;
+    padding: 13px 22px;
+
+    border: 1px solid rgba(229,196,123,0.6);
+    border-radius: 25px;
+
+    color: #ffe3a2;
+    background: rgba(229,196,123,0.10);
+
+    text-decoration: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.back-link:hover {
+    background: #e5c47b;
+    color: #101827;
+}
+
+
+/* CALENDAR FOOTER */
+
+.calendar-footer {
+    text-align: center;
+    margin-top: 35px;
+    color: #aab6c7;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+
+/* LARGE SCREENS / TV */
+
+@media (min-width: 1400px) {
+
+    .header {
+        padding-top: clamp(55px, 7vh, 90px);
+    }
+
+    .company-logo {
+        width: 320px;
+    }
+
+    .intro {
+        padding: 25px 10px;
+    }
+
+    .countdown-card {
+        padding: 40px 30px;
+    }
+
+    .time-unit span {
+        font-size: clamp(65px, 5vw, 88px);
+    }
+
+    .timer {
+        margin-top: 28px;
+    }
+
+    .bottom-section {
+        padding-top: 25px;
+    }
+}
+
+
+/* MOBILE RESPONSIVE DESIGN */
+
+@media (max-width: 750px) {
+
+    .countdown-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header {
+        padding-top: 25px;
+    }
+
+    .company-logo {
+        width: min(75vw, 280px);
+    }
+
+    .company-caption {
+        font-size: 8px;
+        letter-spacing: 2px;
+    }
+
+    .intro {
+        padding: 35px 5px 25px;
+    }
+
+    .countdown-card {
+        padding: 30px 12px;
+    }
+
+    .timer {
+        gap: 5px;
+        margin-top: 25px;
+    }
+
+    .time-unit span {
+        font-size: clamp(35px, 9vw, 55px);
+    }
+
+    .time-unit small {
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .bottom-links {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .calendar-container {
+        width: 100%;
+    }
+
+    .date-item {
+        padding: 18px;
+    }
+
+    .calendar-logo {
+        width: min(70vw, 260px);
+    }
+}
+
+
+/* REDUCED MOTION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+/* ================================================
+   TV DISPLAY OPTIMIZATION - COMPACT LAYOUT
+================================================ */
+
+@media (min-width: 1400px) {
+
+    .countdown-view {
+        min-height: 100vh;
+        justify-content: space-between;
+    }
+
+    .header {
+        padding-top: 20px;
+    }
+
+    .company-logo {
+        width: 250px;
+    }
+
+    .logo-panel {
+        padding: 8px 16px;
+        margin-bottom: 6px;
+    }
+
+    .company-caption {
+        margin-bottom: 9px;
+        font-size: 9px;
+    }
+
+    .year-label {
+        margin-top: 6px;
+    }
+
+    .top-navigation {
+        margin-top: 10px;
+    }
+
+    .calendar-link {
+        padding: 10px 20px;
+    }
+
+    .intro {
+        padding: 12px 10px 18px;
+    }
+
+    .intro h1 {
+        font-size: 48px;
+    }
+
+    .countdown-card {
+        padding: 22px 25px;
+    }
+
+    .card-icon {
+        font-size: 32px;
+        margin-bottom: 5px;
+    }
+
+    .countdown-card h2 {
+        font-size: 38px;
+    }
+
+    .card-description {
+        margin-top: 6px;
+    }
+
+    .timer {
+        margin-top: 18px;
+    }
+
+    .time-unit {
+        padding: 6px 2px;
+    }
+
+    .time-unit span {
+        font-size: 68px;
+    }
+
+    .time-unit small {
+        margin-top: 8px;
+    }
+
+    .event-message {
+        margin-top: 14px;
+    }
+
+    .bottom-section {
+        padding: 14px 10px 8px;
+    }
+
+    .quote {
+        font-size: 17px;
+    }
+
+    .bottom-links {
+        margin-top: 12px;
+    }
+
+    footer {
+        padding: 7px;
+    }
+}
+
+/* ================================================
+   FULL-SCREEN CELEBRATION ANIMATIONS
+================================================ */
+
+.celebration-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    overflow: hidden;
+    text-align: center;
+
+    background:
+        radial-gradient(circle at center, #18304b 0%, #080d19 75%);
+
+    animation: celebration-appear 1.2s ease both;
+}
+
+.celebration-overlay[hidden] {
+    display: none !important;
+}
+
+.celebration-content {
+    position: relative;
+    z-index: 3;
+    width: min(900px, 90%);
+    padding: 30px;
+    animation: celebration-content-appear 1.5s ease both;
+}
+
+.celebration-icon {
+    font-size: clamp(70px, 10vw, 130px);
+    margin-bottom: 20px;
+    animation: celebration-icon-float 3s ease-in-out infinite;
+}
+
+.celebration-small {
+    color: #d8c18c;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 6px;
+    margin-bottom: 20px;
+}
+
+.celebration-content h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 8vw, 100px);
+    line-height: 1.1;
+    color: #ffe3a2;
+    text-shadow: 0 0 35px rgba(255, 210, 120, 0.4);
+    margin-bottom: 25px;
+    animation: celebration-title-glow 2s ease-in-out infinite alternate;
+}
+
+.celebration-content > p:not(.celebration-small) {
+    color: #e0e9f4;
+    font-size: clamp(15px, 2vw, 22px);
+    line-height: 1.6;
+}
+
+.celebration-close {
+    margin-top: 45px;
+    padding: 14px 35px;
+
+    color: #101827;
+    background: #e5c47b;
+
+    border: none;
+    border-radius: 30px;
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.celebration-close:hover {
+    transform: scale(1.08);
+    background: #fff0c8;
+}
+
+
+/* PARTICLES */
+
+.celebration-particles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.celebration-particles span {
+    position: absolute;
+    top: -30px;
+    left: var(--left);
+    font-size: var(--size);
+    opacity: 0;
+    animation: particle-fall var(--duration) linear var(--delay) infinite;
+}
+
+
+/* CHRISTMAS THEME */
+
+.celebration-overlay.christmas-theme {
+    background:
+        radial-gradient(circle at 50% 45%, #183d45 0%, #08151d 75%);
+}
+
+.christmas-theme .celebration-content h1 {
+    color: #f6e5b7;
+    text-shadow: 0 0 35px rgba(240, 210, 142, 0.5);
+}
+
+
+/* NEW YEAR THEME */
+
+.celebration-overlay.newyear-theme {
+    background:
+        radial-gradient(circle at center, #152e50 0%, #080d19 75%);
+}
+
+.newyear-theme .celebration-content h1 {
+    color: #a9dcff;
+    text-shadow: 0 0 35px rgba(100, 190, 255, 0.65);
+}
+
+
+/* ANIMATIONS */
+
+@keyframes celebration-appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes celebration-content-appear {
+    from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes celebration-icon-float {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-15px) rotate(4deg); }
+}
+
+@keyframes celebration-title-glow {
+    from { filter: brightness(0.9); }
+    to { filter: brightness(1.3); }
+}
+
+@keyframes particle-fall {
+    0% {
+        transform: translateY(-10vh) translateX(0) rotate(0deg);
+        opacity: 0;
+    }
+    10% { opacity: 0.9; }
+    90% { opacity: 0.8; }
+    100% {
+        transform: translateY(110vh) translateX(70px) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+
+/* FIREWORKS */
+
+.newyear-theme .celebration-particles span {
+    top: var(--top);
+    left: var(--left);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: #ffe3a2;
+    box-shadow:
+        0 0 8px #ffe3a2,
+        0 0 18px #78caff;
+    animation: firework-burst var(--duration) ease-out var(--delay) infinite;
+}
+
+@keyframes firework-burst {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    15% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    70% {
+        transform: scale(2.5);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+
+/* MOBILE */
+
+@media (max-width: 750px) {
+    .celebration-small {
+        letter-spacing: 3px;
+        font-size: 10px;
+    }
+
+    .celebration-close {
+        margin-top: 30px;
+    }
+}
+
+/* ================================================
+   OFFICETECH — RESPONSIVE DESIGN 2026
+   Mobile, Tablet, Desktop and TV
+================================================ */
+
+/* Evitar desbordamientos */
+html {
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    width: 100%;
+    min-width: 320px;
+    overflow-x: hidden;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* TABLETS */
+@media screen and (max-width: 1024px) {
+
+    .container {
+        width: 94%;
+    }
+
+    .countdown-grid {
+        gap: 18px;
+    }
+
+    .countdown-card {
+        padding: 25px 15px;
+    }
+
+    .time-unit span {
+        font-size: clamp(35px, 5vw, 60px);
+    }
+}
+
+/* MOBILE */
+@media screen and (max-width: 750px) {
+
+    .header {
+        padding: 15px 12px 0;
+    }
+
+    .logo-panel {
+        padding: 9px 15px;
+        margin-bottom: 8px;
+    }
+
+    .company-logo {
+        width: min(72vw, 250px);
+    }
+
+    .company-caption {
+        font-size: 8px;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+    }
+
+    .brand {
+        font-size: 11px;
+        letter-spacing: 3px;
+    }
+
+    .year-label {
+        font-size: 9px;
+    }
+
+    .top-navigation {
+        margin-top: 12px;
+    }
+
+    .calendar-link {
+        padding: 11px 18px;
+        font-size: 10px;
+    }
+
+    .container {
+        width: 94%;
+    }
+
+    .intro {
+        padding: 25px 5px 20px;
+    }
+
+    .eyebrow {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+
+    .intro h1 {
+        font-size: clamp(30px, 8vw, 42px);
+    }
+
+    .countdown-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .countdown-card {
+        padding: 25px 12px;
+        border-radius: 18px;
+    }
+
+    .card-icon {
+        font-size: 30px;
+    }
+
+    .card-subtitle {
+        font-size: 10px;
+        letter-spacing: 3px;
+    }
+
+    .countdown-card h2 {
+        font-size: clamp(27px, 7vw, 36px);
+    }
+
+    .card-description {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .timer {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 3px;
+        margin-top: 22px;
+    }
+
+    .time-unit {
+        padding: 10px 0;
+        min-width: 0;
+    }
+
+    .time-unit span {
+        font-size: clamp(27px, 8vw, 43px);
+        letter-spacing: -1.5px;
+    }
+
+    .time-unit small {
+        font-size: 8px;
+        letter-spacing: 0.5px;
+        margin-top: 10px;
+    }
+
+    .event-message {
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .bottom-section {
+        padding: 25px 8px 15px;
+    }
+
+    .quote {
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    .bottom-links {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .fullscreen-button {
+        font-size: 10px;
+        padding: 12px 18px;
+    }
+
+    footer {
+        font-size: 9px;
+        padding: 15px 8px;
+    }
+
+    /* Calendar */
+
+    .calendar-container {
+        width: 92%;
+        margin: 25px auto;
+    }
+
+    .calendar-logo {
+        width: min(70vw, 230px);
+    }
+
+    .calendar-heading {
+        margin-bottom: 25px;
+    }
+
+    .calendar-heading h1 {
+        font-size: clamp(30px, 8vw, 42px);
+    }
+
+    .date-item {
+        gap: 13px;
+        padding: 15px;
+    }
+
+    .date-icon {
+        font-size: 27px;
+    }
+
+    .date-info h2 {
+        font-size: 19px;
+    }
+
+    .date-info p {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+}
+
+/* VERY SMALL PHONES */
+@media screen and (max-width: 360px) {
+
+    .time-unit span {
+        font-size: 27px;
+    }
+
+    .time-unit small {
+        font-size: 7px;
+    }
+
+    .countdown-card {
+        padding: 20px 8px;
+    }
+
+    .company-logo {
+        width: 210px;
+    }
+}
+
+/* LANDSCAPE MOBILE */
+@media screen and (max-height: 500px)
+and (max-width: 900px) {
+
+    .header {
+        padding-top: 8px;
+    }
+
+    .company-logo {
+        width: 150px;
+    }
+
+    .intro {
+        padding: 12px 5px;
+    }
+
+    .countdown-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .countdown-card {
+        padding: 15px 8px;
+    }
+
+    .time-unit span {
+        font-size: 30px;
+    }
+
+    .bottom-section {
+        padding: 15px 5px;
+    }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
