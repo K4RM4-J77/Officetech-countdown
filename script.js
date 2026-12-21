@@ -6,322 +6,407 @@ AUTHOR: JAVIER BUELOHA SANI
 ROLE: Project Developer
 ORGANIZATION: OFFICETECH
 YEAR: 2026
-
-Copyright © 2026 JAVIER BUELOHA SANI.
-All rights reserved.
-
 Developed with AI assistance.
 ==================================================
 */
 
+const countdownView = document.getElementById("countdown-view");
+const countdownGrid = document.getElementById("countdown-grid");
+const christmasCard = document.getElementById("card-christmas");
+const newYearCard = document.getElementById("card-newyear");
 
-// COUNTDOWN DATE CALCULATION
-
-function obtenerFechaObjetivo(mes, dia) {
-    const ahora = new Date();
-    let anio = ahora.getFullYear();
-
-    let objetivo = new Date(anio, mes, dia, 0, 0, 0);
-
-    const mismoDia =
-        ahora.getFullYear() === objetivo.getFullYear() &&
-        ahora.getMonth() === objetivo.getMonth() &&
-        ahora.getDate() === objetivo.getDate();
-
-    if (ahora > objetivo && !mismoDia) {
-        objetivo = new Date(anio + 1, mes, dia, 0, 0, 0);
-    }
-
-    return objetivo;
-}
-
-
-// CELEBRATION ELEMENTS
-
-const celebrationOverlay = document.getElementById("celebration-overlay");
-const celebrationParticles = document.getElementById("celebration-particles");
+const overlay = document.getElementById("celebration-overlay");
+const particles = document.getElementById("celebration-particles");
 
 const celebrationIcon = document.getElementById("celebration-icon");
 const celebrationTitle = document.getElementById("celebration-title");
+const celebrationYear = document.getElementById("celebration-year");
 const celebrationMessage = document.getElementById("celebration-message");
-
 const celebrationClose = document.getElementById("celebration-close");
 
-let celebrationShownFor = "";
+const pad = value => String(value).padStart(2, "0");
 
+const dateKey = (kind, year) =>
+    `officetech-${kind}-celebrated-${year}`;
 
-// GENERATE ANIMATION PARTICLES
+const testCelebration =
+    new URLSearchParams(window.location.search).get("celebration");
 
-function crearParticulas(tipo) {
+let currentCelebrationIsTest = false;
 
-    celebrationParticles.innerHTML = "";
+/* CURRENT YEAR */
 
-    const cantidad = 55;
+document.getElementById("current-year").textContent =
+    `© ${new Date().getFullYear()} OFFICETECH`;
 
-    for (let i = 0; i < cantidad; i++) {
+/* EVENT DATES */
 
-        const particle = document.createElement("span");
+function getNextChristmas(now) {
+    const year = now.getFullYear();
+    const christmas = new Date(year, 11, 25, 0, 0, 0);
 
-        particle.style.setProperty("--left", Math.random() * 100 + "%");
-        particle.style.setProperty("--top", Math.random() * 80 + "%");
+    if (now < christmas) {
+        return christmas;
+    }
 
-        particle.style.setProperty(
+    return new Date(year + 1, 11, 25, 0, 0, 0);
+}
+
+function getNextNewYear(now) {
+    const year = now.getFullYear();
+    const newYear = new Date(year, 0, 1, 0, 0, 0);
+
+    if (now < newYear) {
+        return newYear;
+    }
+
+    return new Date(year + 1, 0, 1, 0, 0, 0);
+}
+
+/* COUNTDOWN CALCULATION */
+
+function updateTimer(prefix, target) {
+    const now = new Date();
+
+    const difference = Math.max(
+        0,
+        target.getTime() - now.getTime()
+    );
+
+    const totalSeconds = Math.floor(difference / 1000);
+
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    document.getElementById(`${prefix}-days`).textContent = pad(days);
+    document.getElementById(`${prefix}-hours`).textContent = pad(hours);
+    document.getElementById(`${prefix}-minutes`).textContent = pad(minutes);
+    document.getElementById(`${prefix}-seconds`).textContent = pad(seconds);
+}
+
+/* CHRISTMAS SNOW */
+
+function createSnow() {
+    particles.replaceChildren();
+
+    const flakes = ["❄", "❅", "❆", "✧", "❉", "·"];
+
+    for (let i = 0; i < 110; i++) {
+        const flake = document.createElement("span");
+
+        flake.className = "snowflake";
+        flake.textContent =
+            flakes[Math.floor(Math.random() * flakes.length)];
+
+        flake.style.setProperty(
+            "--left",
+            `${Math.random() * 100}%`
+        );
+
+        flake.style.setProperty(
             "--size",
-            tipo === "christmas"
-                ? (Math.random() * 18 + 8) + "px"
-                : (Math.random() * 5 + 3) + "px"
+            `${10 + Math.random() * 22}px`
         );
 
-        particle.style.setProperty(
+        flake.style.setProperty(
             "--duration",
-            tipo === "christmas"
-                ? (Math.random() * 6 + 5) + "s"
-                : (Math.random() * 2 + 1.5) + "s"
+            `${6 + Math.random() * 9}s`
         );
 
-        particle.style.setProperty(
+        flake.style.setProperty(
             "--delay",
-            (Math.random() * 5) + "s"
+            `${-Math.random() * 15}s`
         );
 
-        if (tipo === "christmas") {
-            particle.textContent = Math.random() > 0.5 ? "❄" : "✦";
-        }
+        flake.style.setProperty(
+            "--drift",
+            `${-70 + Math.random() * 140}px`
+        );
 
-        celebrationParticles.appendChild(particle);
+        particles.appendChild(flake);
     }
 }
 
+/* NEW YEAR FIREWORKS */
 
-// SHOW CELEBRATION
+function createFireworks() {
+    particles.replaceChildren();
 
-function mostrarCelebracion(tipo) {
+    const colors = [
+        "#FFD76A",
+        "#FFF2B0",
+        "#FFFFFF",
+        "#FF9D42",
+        "#9BD7FF",
+        "#FF7777",
+        "#65FFB8",
+        "#D69BFF"
+    ];
 
-    if (celebrationShownFor === tipo) {
-        return;
+    // Create several fireworks in different areas of the screen.
+    for (let burst = 0; burst < 12; burst++) {
+        const centerX = 8 + Math.random() * 84;
+        const centerY = 10 + Math.random() * 68;
+
+        const amount = 30 + Math.floor(Math.random() * 16);
+
+        const burstDelay = Math.random() * 2.5;
+
+        for (let i = 0; i < amount; i++) {
+            const spark = document.createElement("span");
+
+            const angle = (Math.PI * 2 * i) / amount;
+            const distance = 55 + Math.random() * 115;
+
+            const dx = Math.cos(angle) * distance;
+            const dy = Math.sin(angle) * distance;
+
+            const color =
+                colors[Math.floor(Math.random() * colors.length)];
+
+            spark.className = "firework";
+
+            spark.style.setProperty("--x", `${centerX}%`);
+            spark.style.setProperty("--y", `${centerY}%`);
+
+            spark.style.setProperty("--dx", `${dx}px`);
+            spark.style.setProperty("--dy", `${dy}px`);
+
+            spark.style.setProperty(
+                "--dx-end",
+                `${dx * 1.35}px`
+            );
+
+            spark.style.setProperty(
+                "--dy-end",
+                `${dy * 1.35}px`
+            );
+
+            spark.style.setProperty("--spark-color", color);
+
+            spark.style.setProperty(
+                "--duration",
+                `${2.2 + Math.random() * 1.2}s`
+            );
+
+            spark.style.setProperty(
+                "--delay",
+                `${burstDelay + Math.random() * 0.5}s`
+            );
+
+            particles.appendChild(spark);
+        }
     }
+}
 
-    celebrationShownFor = tipo;
+/* DISPLAY CELEBRATION */
 
-    celebrationOverlay.classList.remove(
+function showCelebration(type, year, isTest = false) {
+    currentCelebrationIsTest = isTest;
+
+    countdownView.hidden = true;
+    overlay.hidden = false;
+
+    overlay.classList.remove(
         "christmas-theme",
         "newyear-theme"
     );
 
-    if (tipo === "christmas") {
+    celebrationYear.hidden = true;
+    celebrationYear.textContent = "";
 
-        celebrationOverlay.classList.add("christmas-theme");
+    celebrationClose.textContent = "CONTINUE";
+
+    if (type === "christmas") {
+        overlay.classList.add("christmas-theme");
 
         celebrationIcon.textContent = "🎄";
         celebrationTitle.textContent = "MERRY CHRISTMAS!";
+
         celebrationMessage.textContent =
-            "Wishing everyone joy, peace and happiness.";
+            "Wishing everyone joy, peace and happiness. May this season bring beautiful moments to all.";
+
+        createSnow();
 
     } else {
-
-        celebrationOverlay.classList.add("newyear-theme");
+        overlay.classList.add("newyear-theme");
 
         celebrationIcon.textContent = "🎆";
         celebrationTitle.textContent = "HAPPY NEW YEAR!";
+
+        celebrationYear.textContent = year;
+        celebrationYear.hidden = false;
+
         celebrationMessage.textContent =
-            "A new year. New dreams. New possibilities.";
+            "A new chapter begins. May this year bring success, innovation and new opportunities.";
 
+        createFireworks();
     }
 
-    crearParticulas(tipo);
-
-    celebrationOverlay.hidden = false;
+    celebrationClose.dataset.event = type;
+    celebrationClose.dataset.year = String(year);
 }
 
+/* LOCAL STORAGE */
 
-// CLOSE CELEBRATION
-
-if (celebrationClose) {
-
-    celebrationClose.addEventListener("click", function () {
-
-        celebrationOverlay.hidden = true;
-
-        celebrationParticles.innerHTML = "";
-
-    });
-
-}
-
-
-// CHECK IF TODAY IS THE CELEBRATION DATE
-
-function comprobarCelebracion() {
-
-    const ahora = new Date();
-
-    const mes = ahora.getMonth();
-    const dia = ahora.getDate();
-
-    const fechaActual =
-        ahora.getFullYear() + "-" +
-        String(mes + 1).padStart(2, "0") + "-" +
-        String(dia).padStart(2, "0");
-
-    if (mes === 11 && dia === 25) {
-
-        mostrarCelebracion("christmas");
-
-    } else if (mes === 0 && dia === 1) {
-
-        mostrarCelebracion("newyear");
-
-    } else {
-
-        celebrationShownFor = "";
-
+function wasCelebrated(type, year) {
+    try {
+        return localStorage.getItem(dateKey(type, year)) === "yes";
+    } catch (error) {
+        return false;
     }
 }
 
+function markCelebrated(type, year) {
+    try {
+        localStorage.setItem(dateKey(type, year), "yes");
+    } catch (error) {
+        console.warn("Local storage is unavailable.");
+    }
+}
 
-// UPDATE INDIVIDUAL COUNTDOWN
+/* MAIN COUNTDOWN LOGIC */
 
-function actualizarCuentaRegresiva(mes, dia, prefijo, mensaje) {
+function renderCountdowns() {
+    const now = new Date();
 
-    const ahora = new Date();
-    const objetivo = obtenerFechaObjetivo(mes, dia);
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const day = now.getDate();
 
-    const diferencia = objetivo.getTime() - ahora.getTime();
-
-    const diasElemento = document.getElementById(prefijo + "-days");
-    const horasElemento = document.getElementById(prefijo + "-hours");
-    const minutosElemento = document.getElementById(prefijo + "-minutes");
-    const segundosElemento = document.getElementById(prefijo + "-seconds");
-    const mensajeElemento = document.getElementById(prefijo + "-message");
-
-    if (diferencia <= 0) {
-
-        diasElemento.textContent = "00";
-        horasElemento.textContent = "00";
-        minutosElemento.textContent = "00";
-        segundosElemento.textContent = "00";
-
-        mensajeElemento.textContent = mensaje;
-
+    // Christmas celebration: December 25.
+    if (
+        month === 11 &&
+        day === 25 &&
+        !wasCelebrated("christmas", year)
+    ) {
+        showCelebration("christmas", year);
         return;
     }
 
-    const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
-    const horas = Math.floor((diferencia / (1000 * 60 * 60)) % 24);
-    const minutos = Math.floor((diferencia / (1000 * 60)) % 60);
-    const segundos = Math.floor((diferencia / 1000) % 60);
+    // Hide Christmas after December 25.
+    const christmasIsOver =
+        month === 11 && day >= 25;
 
-    diasElemento.textContent = String(dias).padStart(2, "0");
-    horasElemento.textContent = String(horas).padStart(2, "0");
-    minutosElemento.textContent = String(minutos).padStart(2, "0");
-    segundosElemento.textContent = String(segundos).padStart(2, "0");
-
-    mensajeElemento.textContent = "The countdown is on!";
-}
-
-
-// UPDATE ALL COUNTDOWNS
-
-function actualizarTodo() {
-
-    actualizarCuentaRegresiva(
-        11,
-        25,
-        "christmas",
-        "Merry Christmas! 🎄"
-    );
-
-    actualizarCuentaRegresiva(
-        0,
-        1,
-        "newyear",
-        "Happy New Year! 🎆"
-    );
-
-    const yearElement = document.getElementById("current-year");
-
-    if (yearElement) {
-        yearElement.textContent =
-            "© " + new Date().getFullYear() + " | Special Moments";
+    if (christmasIsOver) {
+        christmasCard.hidden = true;
+        countdownGrid.classList.add("single");
+    } else {
+        christmasCard.hidden = false;
+        countdownGrid.classList.remove("single");
     }
 
-    comprobarCelebracion();
+    // New Year celebration: January 1.
+    if (
+        month === 0 &&
+        day === 1 &&
+        !wasCelebrated("newyear", year)
+    ) {
+        showCelebration("newyear", year);
+        return;
+    }
+
+    // From January 2, both countdowns return.
+    if (month === 0 && day > 1) {
+        christmasCard.hidden = false;
+        newYearCard.hidden = false;
+        countdownGrid.classList.remove("single");
+    }
+
+    updateTimer("christmas", getNextChristmas(now));
+    updateTimer("newyear", getNextNewYear(now));
+
+    document.getElementById("christmas-message").textContent =
+        "The countdown is on!";
+
+    document.getElementById("newyear-message").textContent =
+        "A new beginning is coming!";
 }
 
-actualizarTodo();
+/* CONTINUE BUTTON */
 
-setInterval(actualizarTodo, 1000);
+celebrationClose.addEventListener("click", () => {
+    const type = celebrationClose.dataset.event;
+    const year = Number(celebrationClose.dataset.year);
 
+    // Test mode never saves the celebration as completed.
+    if (!currentCelebrationIsTest) {
+        markCelebrated(type, year);
+    }
 
-// SWITCH BETWEEN COUNTDOWN AND CALENDAR
+    overlay.hidden = true;
+    particles.replaceChildren();
 
-const countdownView = document.getElementById("countdown-view");
-const calendarView = document.getElementById("calendar-view");
-
-const showCalendarButtons =
-    document.querySelectorAll("[data-show-calendar]");
-
-const showCountdownButtons =
-    document.querySelectorAll("[data-show-countdown]");
-
-
-function mostrarCalendario() {
-
-    countdownView.hidden = true;
-    calendarView.hidden = false;
-
-    window.scrollTo(0, 0);
-}
-
-
-function mostrarCuentaRegresiva() {
-
-    calendarView.hidden = true;
     countdownView.hidden = false;
 
-    window.scrollTo(0, 0);
-}
+    if (type === "christmas") {
+        // After Christmas, only New Year remains.
+        christmasCard.hidden = true;
+        newYearCard.hidden = false;
 
+        countdownGrid.classList.add("single");
 
-showCalendarButtons.forEach(function (button) {
-    button.addEventListener("click", mostrarCalendario);
+        updateTimer("newyear", getNextNewYear(new Date()));
+
+    } else {
+        // After New Year, both countdowns return.
+        christmasCard.hidden = false;
+        newYearCard.hidden = false;
+
+        countdownGrid.classList.remove("single");
+
+        renderCountdowns();
+    }
+
+    currentCelebrationIsTest = false;
 });
 
+/* FULL SCREEN BUTTON */
 
-showCountdownButtons.forEach(function (button) {
-    button.addEventListener("click", mostrarCuentaRegresiva);
-});
-
-
-// FULL SCREEN CONTROL
-
-const fullscreenButton = document.getElementById("fullscreen-button");
-
-if (fullscreenButton) {
-
-    fullscreenButton.addEventListener("click", async function () {
-
+document.getElementById("fullscreen-button").addEventListener(
+    "click",
+    async () => {
         try {
-
             if (!document.fullscreenElement) {
                 await document.documentElement.requestFullscreen();
             } else {
                 await document.exitFullscreen();
             }
-
         } catch (error) {
-            console.log("Full screen is not available:", error);
+            console.warn(
+                "Fullscreen is not available in this browser.",
+                error
+            );
         }
+    }
+);
 
-    });
+/* TEST MODE */
 
+if (testCelebration === "christmas") {
+    showCelebration(
+        "christmas",
+        new Date().getFullYear(),
+        true
+    );
 
-    document.addEventListener("fullscreenchange", function () {
+} else if (testCelebration === "newyear") {
+    showCelebration(
+        "newyear",
+        new Date().getFullYear() + 1,
+        true
+    );
 
-        fullscreenButton.textContent = document.fullscreenElement
-            ? "⛶ EXIT FULL SCREEN"
-            : "⛶ ENTER FULL SCREEN";
-
-    });
-
+} else {
+    renderCountdowns();
 }
+
+/* UPDATE EVERY SECOND */
+
+setInterval(() => {
+    if (overlay.hidden && !testCelebration) {
+        renderCountdowns();
+    }
+}, 1000);
