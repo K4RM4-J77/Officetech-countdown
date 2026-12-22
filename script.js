@@ -1,12 +1,12 @@
 
 /*
 ==================================================
-PROJECT: OFFICETECH COUNTDOWN
-AUTHOR: JAVIER BUELOHA SANI
-ROLE: Project Developer
-ORGANIZATION: OFFICETECH
-YEAR: 2026
-Developed with AI assistance.
+PROYECTO: CUENTA ATRÁS OFFICETECH
+AUTOR: JAVIER BUELOHA SANI
+CARGO: Desarrollador del proyecto
+ORGANIZACIÓN: OFFICETECH
+AÑO: 2026
+Desarrollado con asistencia de IA.
 ==================================================
 */
 
@@ -41,7 +41,7 @@ let currentCelebrationIsTest = false;
   CONTROL DEL CICLO DE CELEBRACIONES
 
   afterChristmas:
-  Mantiene oculta la tarjeta de Navidad después de CONTINUE.
+  Mantiene oculta la tarjeta de Navidad después de CONTINUAR.
 
   finishedAfterNewYear:
   Impide que las cuentas atrás vuelvan a aparecer después
@@ -51,7 +51,7 @@ let currentCelebrationIsTest = false;
 let afterChristmas = false;
 let finishedAfterNewYear = false;
 
-/* FIREWORKS STATE */
+/* ESTADO DE LOS FUEGOS ARTIFICIALES */
 
 let fireworksAnimation = null;
 let fireworksRunning = false;
@@ -72,12 +72,12 @@ const fireworkColors = [
     "#D69BFF"
 ];
 
-/* CURRENT YEAR */
+/* AÑO ACTUAL */
 
 document.getElementById("current-year").textContent =
     `© ${new Date().getFullYear()} OFFICETECH`;
 
-/* EVENT DATES */
+/* FECHAS DE LOS EVENTOS */
 
 function getNextChristmas(now) {
     const year = now.getFullYear();
@@ -101,7 +101,7 @@ function getNextNewYear(now) {
     return new Date(year + 1, 0, 1, 0, 0, 0);
 }
 
-/* COUNTDOWN CALCULATION */
+/* CÁLCULO DE LA CUENTA ATRÁS */
 
 function updateTimer(prefix, target) {
     const now = new Date();
@@ -124,7 +124,7 @@ function updateTimer(prefix, target) {
     document.getElementById(`${prefix}-seconds`).textContent = pad(seconds);
 }
 
-/* CHRISTMAS SNOW */
+/* NIEVE DE NAVIDAD */
 
 function createSnow() {
     particles.replaceChildren();
@@ -167,7 +167,7 @@ function createSnow() {
     }
 }
 
-/* NEW YEAR FIREWORKS */
+/* FUEGOS ARTIFICIALES DE AÑO NUEVO */
 
 function resizeFireworksCanvas() {
     const rect = overlay.getBoundingClientRect();
@@ -500,7 +500,7 @@ window.addEventListener("resize", () => {
     }
 });
 
-/* DISPLAY CELEBRATION */
+/* MOSTRAR CELEBRACIÓN */
 
 function showCelebration(type, year, isTest = false) {
     currentCelebrationIsTest = isTest;
@@ -518,16 +518,19 @@ function showCelebration(type, year, isTest = false) {
     celebrationYear.hidden = true;
     celebrationYear.textContent = "";
 
-    celebrationClose.textContent = "CONTINUE";
+    // El botón solo aparece durante la celebración de Navidad.
+    celebrationClose.hidden = type !== "christmas";
 
     if (type === "christmas") {
         overlay.classList.add("christmas-theme");
 
         celebrationIcon.textContent = "🎄";
-        celebrationTitle.textContent = "MERRY CHRISTMAS!";
+        celebrationTitle.textContent = "¡FELIZ NAVIDAD!";
 
         celebrationMessage.textContent =
-            "Wishing everyone joy, peace and happiness. May this season bring beautiful moments to all.";
+            "Os deseamos alegría, paz y felicidad. Que esta temporada esté llena de momentos inolvidables para todos.";
+
+        celebrationClose.textContent = "CONTINUAR";
 
         createSnow();
 
@@ -535,13 +538,13 @@ function showCelebration(type, year, isTest = false) {
         overlay.classList.add("newyear-theme");
 
         celebrationIcon.textContent = "🎆";
-        celebrationTitle.textContent = "HAPPY NEW YEAR!";
+        celebrationTitle.textContent = "¡FELIZ AÑO NUEVO!";
 
         celebrationYear.textContent = year;
         celebrationYear.hidden = false;
 
         celebrationMessage.textContent =
-            "A new chapter begins. May this year bring success, innovation and new opportunities.";
+            "Comienza un nuevo capítulo. Que este año esté lleno de éxitos, innovación y nuevas oportunidades.";
 
         createFireworks();
     }
@@ -550,7 +553,7 @@ function showCelebration(type, year, isTest = false) {
     celebrationClose.dataset.year = String(year);
 }
 
-/* LOCAL STORAGE */
+/* ALMACENAMIENTO LOCAL */
 
 function wasCelebrated(type, year) {
     try {
@@ -564,14 +567,14 @@ function markCelebrated(type, year) {
     try {
         localStorage.setItem(dateKey(type, year), "yes");
     } catch (error) {
-        console.warn("Local storage is unavailable.");
+        console.warn("El almacenamiento local no está disponible.");
     }
 }
 
-/* MAIN COUNTDOWN LOGIC */
+/* LÓGICA PRINCIPAL DE LAS CUENTAS ATRÁS */
 
 function renderCountdowns() {
-    // Do not restart the page after New Year has finished.
+    // No reiniciar la página después de finalizar Año Nuevo.
 
     if (finishedAfterNewYear) {
         return;
@@ -583,7 +586,7 @@ function renderCountdowns() {
     const month = now.getMonth();
     const day = now.getDate();
 
-    // Christmas celebration: December 25.
+    // Celebración de Navidad: 25 de diciembre.
 
     if (
         month === 11 &&
@@ -594,7 +597,7 @@ function renderCountdowns() {
         return;
     }
 
-    // Christmas stays hidden after its celebration.
+    // Navidad permanece oculta después de su celebración.
 
     const christmasIsOver =
         afterChristmas || (month === 11 && day >= 25);
@@ -607,7 +610,7 @@ function renderCountdowns() {
         countdownGrid.classList.remove("single");
     }
 
-    // New Year celebration: January 1.
+    // Celebración de Año Nuevo: 1 de enero.
 
     if (
         month === 0 &&
@@ -618,7 +621,8 @@ function renderCountdowns() {
         return;
     }
 
-    // From January 2, both countdowns return on a normal page load.
+    // A partir del 2 de enero, ambas cuentas atrás vuelven
+    // a mostrarse al cargar la página normalmente.
 
     if (month === 0 && day > 1 && !afterChristmas) {
         christmasCard.hidden = false;
@@ -626,19 +630,19 @@ function renderCountdowns() {
         countdownGrid.classList.remove("single");
     }
 
-    // Keep both timers updated, even when Christmas is hidden.
+    // Mantener actualizados ambos contadores.
 
     updateTimer("christmas", getNextChristmas(now));
     updateTimer("newyear", getNextNewYear(now));
 
     document.getElementById("christmas-message").textContent =
-        "The countdown is on!";
+        "¡La cuenta atrás ha comenzado!";
 
     document.getElementById("newyear-message").textContent =
-        "A new beginning is coming!";
+        "¡Un nuevo comienzo está por llegar!";
 }
 
-/* CONTINUE BUTTON */
+/* BOTÓN CONTINUAR */
 
 celebrationClose.addEventListener("click", () => {
     const type = celebrationClose.dataset.event;
@@ -657,9 +661,10 @@ celebrationClose.addEventListener("click", () => {
 
     if (type === "christmas") {
         /*
-          AFTER CHRISTMAS:
-          Hide the Christmas card permanently for this page session.
-          Leave only the New Year countdown running.
+          DESPUÉS DE NAVIDAD:
+          Ocultar definitivamente la tarjeta de Navidad
+          durante esta sesión y dejar activa la cuenta atrás
+          de Año Nuevo.
         */
 
         afterChristmas = true;
@@ -675,9 +680,9 @@ celebrationClose.addEventListener("click", () => {
 
     } else {
         /*
-          AFTER NEW YEAR:
-          End the experience.
-          Do not show either countdown again.
+          DESPUÉS DE AÑO NUEVO:
+          Finalizar la experiencia.
+          No volver a mostrar ninguna cuenta atrás.
         */
 
         finishedAfterNewYear = true;
@@ -691,7 +696,7 @@ celebrationClose.addEventListener("click", () => {
     }
 });
 
-/* FULL SCREEN BUTTON */
+/* BOTÓN DE PANTALLA COMPLETA */
 
 document.getElementById("fullscreen-button").addEventListener(
     "click",
@@ -704,14 +709,14 @@ document.getElementById("fullscreen-button").addEventListener(
             }
         } catch (error) {
             console.warn(
-                "Fullscreen is not available in this browser.",
+                "La pantalla completa no está disponible en este navegador.",
                 error
             );
         }
     }
 );
 
-/* TEST MODE */
+/* MODO DE PRUEBA */
 
 if (testCelebration === "christmas") {
     showCelebration(
@@ -731,7 +736,7 @@ if (testCelebration === "christmas") {
     renderCountdowns();
 }
 
-/* UPDATE EVERY SECOND */
+/* ACTUALIZACIÓN CADA SEGUNDO */
 
 setInterval(() => {
     if (overlay.hidden && !finishedAfterNewYear) {
