@@ -390,7 +390,8 @@ footer {
 .celebration-icon {
     font-size: clamp(70px, 10vw, 130px);
     margin-bottom: 20px;
-    animation: icon-float 3s ease-in-out infinite;
+    animation: none;
+    transform: none;
 }
 
 .celebration-small {
@@ -418,6 +419,8 @@ footer {
 }
 
 .celebration-close {
+    position: relative;
+    z-index: 4;
     margin-top: 45px;
     padding: 14px 35px;
     color: #fff;
@@ -444,6 +447,7 @@ footer {
     inset: 0;
     overflow: hidden;
     pointer-events: none;
+    z-index: 1;
 }
 
 /* CHRISTMAS SNOW */
@@ -461,7 +465,8 @@ footer {
 }
 
 .christmas-theme {
-    background: radial-gradient(circle at 50% 45%, #54202A 0%, #08151D 75%);
+    background:
+        radial-gradient(circle at 50% 45%, #54202A 0%, #08151D 75%);
 }
 
 .christmas-theme .celebration-content h1 {
@@ -472,7 +477,9 @@ footer {
 /* NEW YEAR FIREWORKS */
 
 .newyear-theme {
-    background: radial-gradient(circle at center, #29200C 0%, #080D19 72%);
+    background:
+        radial-gradient(ellipse at 50% 85%, rgba(30,43,75,.25), transparent 65%),
+        #03050C;
 }
 
 .newyear-theme .celebration-small {
@@ -511,30 +518,16 @@ footer {
     background: #fff2b0;
 }
 
-/* FIREWORK PARTICLES */
+/* FIREWORKS CANVAS */
 
-.firework {
+#fireworks-canvas {
     position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--spark-color);
-    opacity: 0;
-    box-shadow: 0 0 8px 2px var(--spark-color),
-                0 0 18px 5px var(--spark-color);
-    animation: firework-burst var(--duration) ease-out var(--delay) infinite;
-    will-change: transform, opacity;
-}
-
-.firework::before {
-    content: "";
-    position: absolute;
-    inset: -3px;
-    border-radius: 50%;
-    background: var(--spark-color);
-    filter: blur(3px);
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
 }
 
 /* ANIMATIONS */
@@ -544,33 +537,22 @@ footer {
         transform: translate3d(0, -5vh, 0) rotate(0deg);
         opacity: 0;
     }
-    10% { opacity: .95; }
+
+    10% {
+        opacity: .95;
+    }
+
     50% {
         transform: translate3d(var(--drift), 55vh, 0) rotate(180deg);
     }
-    90% { opacity: .85; }
+
+    90% {
+        opacity: .85;
+    }
+
     100% {
         transform: translate3d(0, 110vh, 0) rotate(360deg);
         opacity: 0;
-    }
-}
-
-@keyframes firework-burst {
-    0%, 8% {
-        transform: translate(0, 0) scale(.1);
-        opacity: 0;
-    }
-    12% {
-        opacity: 1;
-        transform: translate(0, 0) scale(1.7);
-    }
-    65% {
-        opacity: 1;
-        transform: translate(var(--dx), var(--dy)) scale(1);
-    }
-    100% {
-        opacity: 0;
-        transform: translate(var(--dx-end), var(--dy-end)) scale(.1);
     }
 }
 
@@ -584,15 +566,11 @@ footer {
         opacity: 0;
         transform: translateY(30px) scale(.96);
     }
+
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
     }
-}
-
-@keyframes icon-float {
-    0%, 100% { transform: translateY(0) rotate(-4deg); }
-    50% { transform: translateY(-15px) rotate(4deg); }
 }
 
 @keyframes title-glow {
@@ -601,8 +579,13 @@ footer {
 }
 
 @keyframes gold-shine {
-    from { filter: drop-shadow(0 0 12px rgba(255,195,65,.28)); }
-    to { filter: drop-shadow(0 0 30px rgba(255,215,106,.72)); }
+    from {
+        filter: drop-shadow(0 0 12px rgba(255,195,65,.28));
+    }
+
+    to {
+        filter: drop-shadow(0 0 30px rgba(255,215,106,.72));
+    }
 }
 
 /* RESPONSIVE */
@@ -689,14 +672,13 @@ footer {
     .bottom-section { padding: 15px 5px; }
 }
 
-/* Respect accessibility preferences without disabling celebration effects. */
+/* ACCESSIBILITY */
+
 @media (prefers-reduced-motion: reduce) {
     .snowflake,
-    .firework,
-    .celebration-icon,
     .celebration-content h1,
     .celebration-year {
         animation-duration: 1ms;
-        animation-iteration-count: infinite;
+        animation-iteration-count: 1;
     }
 }
