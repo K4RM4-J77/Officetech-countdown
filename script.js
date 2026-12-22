@@ -37,6 +37,20 @@ const testCelebration =
 
 let currentCelebrationIsTest = false;
 
+/*
+  CONTROL DEL CICLO DE CELEBRACIONES
+
+  afterChristmas:
+  Mantiene oculta la tarjeta de Navidad después de CONTINUE.
+
+  finishedAfterNewYear:
+  Impide que las cuentas atrás vuelvan a aparecer después
+  de finalizar la celebración de Año Nuevo.
+*/
+
+let afterChristmas = false;
+let finishedAfterNewYear = false;
+
 /* FIREWORKS STATE */
 
 let fireworksAnimation = null;
@@ -155,8 +169,6 @@ function createSnow() {
 
 /* NEW YEAR FIREWORKS */
 
-/* Prepare the canvas at the correct screen resolution. */
-
 function resizeFireworksCanvas() {
     const rect = overlay.getBoundingClientRect();
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -176,8 +188,6 @@ function resizeFireworksCanvas() {
         0
     );
 }
-
-/* Create a rocket that rises before exploding. */
 
 function launchRocket() {
     const width = overlay.clientWidth;
@@ -208,8 +218,6 @@ function launchRocket() {
     });
 }
 
-/* Create one explosion with naturally scattered particles. */
-
 function explodeRocket(rocket) {
     const amount = 65 + Math.floor(Math.random() * 35);
 
@@ -234,27 +242,18 @@ function explodeRocket(rocket) {
         sparks.push({
             x: rocket.x,
             y: rocket.y,
-
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
-
             gravity: 0.025 + Math.random() * 0.025,
-
             friction: 0.985 + Math.random() * 0.008,
-
             alpha: 1,
             decay: 0.007 + Math.random() * 0.009,
-
             size: 1 + Math.random() * 1.8,
-
             color: useSecondary ? secondaryColor : mainColor,
-
             trail: [],
             trailLength: 3 + Math.floor(Math.random() * 4)
         });
     }
-
-    /* A small bright center gives the explosion more depth. */
 
     for (let i = 0; i < 9; i++) {
         const angle = Math.random() * Math.PI * 2;
@@ -276,8 +275,6 @@ function explodeRocket(rocket) {
         });
     }
 }
-
-/* Draw the rocket and its fading trail. */
 
 function drawRocket(rocket) {
     const ctx = fireworksContext;
@@ -315,8 +312,6 @@ function drawRocket(rocket) {
 
     ctx.restore();
 }
-
-/* Draw each explosion particle with a short fading trail. */
 
 function drawSpark(spark) {
     const ctx = fireworksContext;
@@ -367,8 +362,6 @@ function drawSpark(spark) {
     ctx.restore();
 }
 
-/* Main animation loop. */
-
 function animateFireworks(timestamp) {
     if (!fireworksRunning) {
         return;
@@ -378,21 +371,19 @@ function animateFireworks(timestamp) {
     const height = overlay.clientHeight;
     const ctx = fireworksContext;
 
-    /* A subtle transparent layer creates natural fading. */
-
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = "destination-out";
     ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+
     ctx.fillRect(
         0,
         0,
         fireworksCanvas.width,
         fireworksCanvas.height
     );
-    ctx.restore();
 
-    /* Restore normal drawing coordinates after the fade. */
+    ctx.restore();
 
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -405,16 +396,12 @@ function animateFireworks(timestamp) {
         0
     );
 
-    /* Launch fireworks at irregular intervals. */
-
     if (timestamp - lastFireworkLaunch > nextFireworkDelay) {
         launchRocket();
 
         lastFireworkLaunch = timestamp;
         nextFireworkDelay = 650 + Math.random() * 950;
     }
-
-    /* Update and draw rockets. */
 
     for (let i = rockets.length - 1; i >= 0; i--) {
         const rocket = rockets[i];
@@ -439,8 +426,6 @@ function animateFireworks(timestamp) {
             rockets.splice(i, 1);
         }
     }
-
-    /* Update and draw explosion particles. */
 
     for (let i = sparks.length - 1; i >= 0; i--) {
         const spark = sparks[i];
@@ -470,8 +455,6 @@ function animateFireworks(timestamp) {
         requestAnimationFrame(animateFireworks);
 }
 
-/* Start the New Year fireworks. */
-
 function createFireworks() {
     stopFireworks();
 
@@ -490,8 +473,6 @@ function createFireworks() {
         requestAnimationFrame(animateFireworks);
 }
 
-/* Stop the animation and clear the canvas. */
-
 function stopFireworks() {
     fireworksRunning = false;
 
@@ -503,8 +484,6 @@ function stopFireworks() {
     rockets = [];
     sparks = [];
 
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-
     fireworksContext.setTransform(1, 0, 0, 1, 0, 0);
 
     fireworksContext.clearRect(
@@ -513,18 +492,7 @@ function stopFireworks() {
         fireworksCanvas.width,
         fireworksCanvas.height
     );
-
-    fireworksContext.setTransform(
-        pixelRatio,
-        0,
-        0,
-        pixelRatio,
-        0,
-        0
-    );
 }
-
-/* Keep the canvas correctly sized if the window changes. */
 
 window.addEventListener("resize", () => {
     if (fireworksRunning) {
@@ -603,6 +571,12 @@ function markCelebrated(type, year) {
 /* MAIN COUNTDOWN LOGIC */
 
 function renderCountdowns() {
+    // Do not restart the page after New Year has finished.
+
+    if (finishedAfterNewYear) {
+        return;
+    }
+
     const now = new Date();
 
     const year = now.getFullYear();
@@ -620,10 +594,10 @@ function renderCountdowns() {
         return;
     }
 
-    // Hide Christmas after December 25.
+    // Christmas stays hidden after its celebration.
 
     const christmasIsOver =
-        month === 11 && day >= 25;
+        afterChristmas || (month === 11 && day >= 25);
 
     if (christmasIsOver) {
         christmasCard.hidden = true;
@@ -644,13 +618,15 @@ function renderCountdowns() {
         return;
     }
 
-    // From January 2, both countdowns return.
+    // From January 2, both countdowns return on a normal page load.
 
-    if (month === 0 && day > 1) {
+    if (month === 0 && day > 1 && !afterChristmas) {
         christmasCard.hidden = false;
         newYearCard.hidden = false;
         countdownGrid.classList.remove("single");
     }
+
+    // Keep both timers updated, even when Christmas is hidden.
 
     updateTimer("christmas", getNextChristmas(now));
     updateTimer("newyear", getNextNewYear(now));
@@ -668,8 +644,6 @@ celebrationClose.addEventListener("click", () => {
     const type = celebrationClose.dataset.event;
     const year = Number(celebrationClose.dataset.year);
 
-    // Test mode never saves the celebration as completed.
-
     if (!currentCelebrationIsTest) {
         markCelebrated(type, year);
     }
@@ -679,30 +653,42 @@ celebrationClose.addEventListener("click", () => {
     overlay.hidden = true;
     particles.replaceChildren();
 
-    countdownView.hidden = false;
+    currentCelebrationIsTest = false;
 
     if (type === "christmas") {
-        // After Christmas, only New Year remains.
+        /*
+          AFTER CHRISTMAS:
+          Hide the Christmas card permanently for this page session.
+          Leave only the New Year countdown running.
+        */
+
+        afterChristmas = true;
+
+        countdownView.hidden = false;
 
         christmasCard.hidden = true;
         newYearCard.hidden = false;
 
         countdownGrid.classList.add("single");
 
-        updateTimer("newyear", getNextNewYear(new Date()));
+        renderCountdowns();
 
     } else {
-        // After New Year, both countdowns return.
+        /*
+          AFTER NEW YEAR:
+          End the experience.
+          Do not show either countdown again.
+        */
 
-        christmasCard.hidden = false;
-        newYearCard.hidden = false;
+        finishedAfterNewYear = true;
+
+        countdownView.hidden = true;
+
+        christmasCard.hidden = true;
+        newYearCard.hidden = true;
 
         countdownGrid.classList.remove("single");
-
-        renderCountdowns();
     }
-
-    currentCelebrationIsTest = false;
 });
 
 /* FULL SCREEN BUTTON */
@@ -748,7 +734,7 @@ if (testCelebration === "christmas") {
 /* UPDATE EVERY SECOND */
 
 setInterval(() => {
-    if (overlay.hidden && !testCelebration) {
+    if (overlay.hidden && !finishedAfterNewYear) {
         renderCountdowns();
     }
 }, 1000);
