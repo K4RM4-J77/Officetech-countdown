@@ -24,6 +24,9 @@ const celebrationYear = document.getElementById("celebration-year");
 const celebrationMessage = document.getElementById("celebration-message");
 const celebrationClose = document.getElementById("celebration-close");
 
+const fireworksCanvas = document.getElementById("fireworks-canvas");
+const fireworksContext = fireworksCanvas.getContext("2d");
+
 const pad = value => String(value).padStart(2, "0");
 
 const dateKey = (kind, year) =>
@@ -33,6 +36,27 @@ const testCelebration =
     new URLSearchParams(window.location.search).get("celebration");
 
 let currentCelebrationIsTest = false;
+
+/* FIREWORKS STATE */
+
+let fireworksAnimation = null;
+let fireworksRunning = false;
+let lastFireworkLaunch = 0;
+let nextFireworkDelay = 0;
+
+let rockets = [];
+let sparks = [];
+
+const fireworkColors = [
+    "#FFD76A",
+    "#FFF2B0",
+    "#FFFFFF",
+    "#FFAD55",
+    "#9BD7FF",
+    "#FF7777",
+    "#85FFD0",
+    "#D69BFF"
+];
 
 /* CURRENT YEAR */
 
@@ -131,75 +155,382 @@ function createSnow() {
 
 /* NEW YEAR FIREWORKS */
 
-function createFireworks() {
-    particles.replaceChildren();
+/* Prepare the canvas at the correct screen resolution. */
 
-    const colors = [
-        "#FFD76A",
-        "#FFF2B0",
-        "#FFFFFF",
-        "#FF9D42",
-        "#9BD7FF",
-        "#FF7777",
-        "#65FFB8",
-        "#D69BFF"
-    ];
+function resizeFireworksCanvas() {
+    const rect = overlay.getBoundingClientRect();
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Create several fireworks in different areas of the screen.
-    for (let burst = 0; burst < 12; burst++) {
-        const centerX = 8 + Math.random() * 84;
-        const centerY = 10 + Math.random() * 68;
+    fireworksCanvas.width = Math.round(rect.width * pixelRatio);
+    fireworksCanvas.height = Math.round(rect.height * pixelRatio);
 
-        const amount = 30 + Math.floor(Math.random() * 16);
+    fireworksCanvas.style.width = `${rect.width}px`;
+    fireworksCanvas.style.height = `${rect.height}px`;
 
-        const burstDelay = Math.random() * 2.5;
+    fireworksContext.setTransform(
+        pixelRatio,
+        0,
+        0,
+        pixelRatio,
+        0,
+        0
+    );
+}
 
-        for (let i = 0; i < amount; i++) {
-            const spark = document.createElement("span");
+/* Create a rocket that rises before exploding. */
 
-            const angle = (Math.PI * 2 * i) / amount;
-            const distance = 55 + Math.random() * 115;
+function launchRocket() {
+    const width = overlay.clientWidth;
+    const height = overlay.clientHeight;
 
-            const dx = Math.cos(angle) * distance;
-            const dy = Math.sin(angle) * distance;
+    const startX = width * (0.12 + Math.random() * 0.76);
+    const startY = height + 15;
 
-            const color =
-                colors[Math.floor(Math.random() * colors.length)];
+    const targetX = width * (0.15 + Math.random() * 0.70);
+    const targetY = height * (0.15 + Math.random() * 0.48);
 
-            spark.className = "firework";
+    const color =
+        fireworkColors[
+            Math.floor(Math.random() * fireworkColors.length)
+        ];
 
-            spark.style.setProperty("--x", `${centerX}%`);
-            spark.style.setProperty("--y", `${centerY}%`);
+    rockets.push({
+        x: startX,
+        y: startY,
+        startX,
+        startY,
+        targetX,
+        targetY,
+        progress: 0,
+        speed: 0.009 + Math.random() * 0.004,
+        color,
+        trail: []
+    });
+}
 
-            spark.style.setProperty("--dx", `${dx}px`);
-            spark.style.setProperty("--dy", `${dy}px`);
+/* Create one explosion with naturally scattered particles. */
 
-            spark.style.setProperty(
-                "--dx-end",
-                `${dx * 1.35}px`
-            );
+function explodeRocket(rocket) {
+    const amount = 65 + Math.floor(Math.random() * 35);
 
-            spark.style.setProperty(
-                "--dy-end",
-                `${dy * 1.35}px`
-            );
+    const mainColor = rocket.color;
+    const secondaryColor =
+        fireworkColors[
+            Math.floor(Math.random() * fireworkColors.length)
+        ];
 
-            spark.style.setProperty("--spark-color", color);
+    const baseSpeed = 1.5 + Math.random() * 2.2;
 
-            spark.style.setProperty(
-                "--duration",
-                `${2.2 + Math.random() * 1.2}s`
-            );
+    for (let i = 0; i < amount; i++) {
+        const angle =
+            (Math.PI * 2 * i) / amount +
+            (Math.random() - 0.5) * 0.12;
 
-            spark.style.setProperty(
-                "--delay",
-                `${burstDelay + Math.random() * 0.5}s`
-            );
+        const speed =
+            baseSpeed * (0.55 + Math.random() * 1.1);
 
-            particles.appendChild(spark);
-        }
+        const useSecondary = Math.random() > 0.72;
+
+        sparks.push({
+            x: rocket.x,
+            y: rocket.y,
+
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+
+            gravity: 0.025 + Math.random() * 0.025,
+
+            friction: 0.985 + Math.random() * 0.008,
+
+            alpha: 1,
+            decay: 0.007 + Math.random() * 0.009,
+
+            size: 1 + Math.random() * 1.8,
+
+            color: useSecondary ? secondaryColor : mainColor,
+
+            trail: [],
+            trailLength: 3 + Math.floor(Math.random() * 4)
+        });
+    }
+
+    /* A small bright center gives the explosion more depth. */
+
+    for (let i = 0; i < 9; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.5 + Math.random() * 1.5;
+
+        sparks.push({
+            x: rocket.x,
+            y: rocket.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            gravity: 0.015,
+            friction: 0.98,
+            alpha: 1,
+            decay: 0.025,
+            size: 1.5 + Math.random(),
+            color: "#FFFFFF",
+            trail: [],
+            trailLength: 2
+        });
     }
 }
+
+/* Draw the rocket and its fading trail. */
+
+function drawRocket(rocket) {
+    const ctx = fireworksContext;
+
+    rocket.trail.push({
+        x: rocket.x,
+        y: rocket.y
+    });
+
+    if (rocket.trail.length > 9) {
+        rocket.trail.shift();
+    }
+
+    ctx.save();
+
+    for (let i = 0; i < rocket.trail.length; i++) {
+        const point = rocket.trail[i];
+        const alpha = (i / rocket.trail.length) * 0.65;
+
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = rocket.color;
+        ctx.globalAlpha = alpha;
+        ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = rocket.color;
+    ctx.fillStyle = "#FFFFFF";
+
+    ctx.beginPath();
+    ctx.arc(rocket.x, rocket.y, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+/* Draw each explosion particle with a short fading trail. */
+
+function drawSpark(spark) {
+    const ctx = fireworksContext;
+
+    spark.trail.push({
+        x: spark.x,
+        y: spark.y
+    });
+
+    if (spark.trail.length > spark.trailLength) {
+        spark.trail.shift();
+    }
+
+    ctx.save();
+
+    if (spark.trail.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(spark.trail[0].x, spark.trail[0].y);
+
+        for (let i = 1; i < spark.trail.length; i++) {
+            ctx.lineTo(
+                spark.trail[i].x,
+                spark.trail[i].y
+            );
+        }
+
+        ctx.strokeStyle = spark.color;
+        ctx.globalAlpha = spark.alpha * 0.45;
+        ctx.lineWidth = spark.size * 0.8;
+        ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.arc(
+        spark.x,
+        spark.y,
+        spark.size,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.globalAlpha = spark.alpha;
+    ctx.fillStyle = spark.color;
+    ctx.shadowBlur = 9;
+    ctx.shadowColor = spark.color;
+    ctx.fill();
+
+    ctx.restore();
+}
+
+/* Main animation loop. */
+
+function animateFireworks(timestamp) {
+    if (!fireworksRunning) {
+        return;
+    }
+
+    const width = overlay.clientWidth;
+    const height = overlay.clientHeight;
+    const ctx = fireworksContext;
+
+    /* A subtle transparent layer creates natural fading. */
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+    ctx.fillRect(
+        0,
+        0,
+        fireworksCanvas.width,
+        fireworksCanvas.height
+    );
+    ctx.restore();
+
+    /* Restore normal drawing coordinates after the fade. */
+
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+    ctx.setTransform(
+        pixelRatio,
+        0,
+        0,
+        pixelRatio,
+        0,
+        0
+    );
+
+    /* Launch fireworks at irregular intervals. */
+
+    if (timestamp - lastFireworkLaunch > nextFireworkDelay) {
+        launchRocket();
+
+        lastFireworkLaunch = timestamp;
+        nextFireworkDelay = 650 + Math.random() * 950;
+    }
+
+    /* Update and draw rockets. */
+
+    for (let i = rockets.length - 1; i >= 0; i--) {
+        const rocket = rockets[i];
+
+        rocket.progress += rocket.speed;
+
+        const progress = Math.min(rocket.progress, 1);
+        const eased = 1 - Math.pow(1 - progress, 1.5);
+
+        rocket.x =
+            rocket.startX +
+            (rocket.targetX - rocket.startX) * eased;
+
+        rocket.y =
+            rocket.startY +
+            (rocket.targetY - rocket.startY) * eased;
+
+        drawRocket(rocket);
+
+        if (rocket.progress >= 1) {
+            explodeRocket(rocket);
+            rockets.splice(i, 1);
+        }
+    }
+
+    /* Update and draw explosion particles. */
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+        const spark = sparks[i];
+
+        spark.x += spark.vx;
+        spark.y += spark.vy;
+
+        spark.vx *= spark.friction;
+        spark.vy *= spark.friction;
+        spark.vy += spark.gravity;
+
+        spark.alpha -= spark.decay;
+
+        drawSpark(spark);
+
+        if (
+            spark.alpha <= 0 ||
+            spark.x < -50 ||
+            spark.x > width + 50 ||
+            spark.y > height + 50
+        ) {
+            sparks.splice(i, 1);
+        }
+    }
+
+    fireworksAnimation =
+        requestAnimationFrame(animateFireworks);
+}
+
+/* Start the New Year fireworks. */
+
+function createFireworks() {
+    stopFireworks();
+
+    particles.replaceChildren();
+
+    resizeFireworksCanvas();
+
+    rockets = [];
+    sparks = [];
+
+    fireworksRunning = true;
+    lastFireworkLaunch = 0;
+    nextFireworkDelay = 300;
+
+    fireworksAnimation =
+        requestAnimationFrame(animateFireworks);
+}
+
+/* Stop the animation and clear the canvas. */
+
+function stopFireworks() {
+    fireworksRunning = false;
+
+    if (fireworksAnimation !== null) {
+        cancelAnimationFrame(fireworksAnimation);
+        fireworksAnimation = null;
+    }
+
+    rockets = [];
+    sparks = [];
+
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+    fireworksContext.setTransform(1, 0, 0, 1, 0, 0);
+
+    fireworksContext.clearRect(
+        0,
+        0,
+        fireworksCanvas.width,
+        fireworksCanvas.height
+    );
+
+    fireworksContext.setTransform(
+        pixelRatio,
+        0,
+        0,
+        pixelRatio,
+        0,
+        0
+    );
+}
+
+/* Keep the canvas correctly sized if the window changes. */
+
+window.addEventListener("resize", () => {
+    if (fireworksRunning) {
+        resizeFireworksCanvas();
+    }
+});
 
 /* DISPLAY CELEBRATION */
 
@@ -208,6 +539,8 @@ function showCelebration(type, year, isTest = false) {
 
     countdownView.hidden = true;
     overlay.hidden = false;
+
+    stopFireworks();
 
     overlay.classList.remove(
         "christmas-theme",
@@ -277,6 +610,7 @@ function renderCountdowns() {
     const day = now.getDate();
 
     // Christmas celebration: December 25.
+
     if (
         month === 11 &&
         day === 25 &&
@@ -287,6 +621,7 @@ function renderCountdowns() {
     }
 
     // Hide Christmas after December 25.
+
     const christmasIsOver =
         month === 11 && day >= 25;
 
@@ -299,6 +634,7 @@ function renderCountdowns() {
     }
 
     // New Year celebration: January 1.
+
     if (
         month === 0 &&
         day === 1 &&
@@ -309,6 +645,7 @@ function renderCountdowns() {
     }
 
     // From January 2, both countdowns return.
+
     if (month === 0 && day > 1) {
         christmasCard.hidden = false;
         newYearCard.hidden = false;
@@ -332,9 +669,12 @@ celebrationClose.addEventListener("click", () => {
     const year = Number(celebrationClose.dataset.year);
 
     // Test mode never saves the celebration as completed.
+
     if (!currentCelebrationIsTest) {
         markCelebrated(type, year);
     }
+
+    stopFireworks();
 
     overlay.hidden = true;
     particles.replaceChildren();
@@ -343,6 +683,7 @@ celebrationClose.addEventListener("click", () => {
 
     if (type === "christmas") {
         // After Christmas, only New Year remains.
+
         christmasCard.hidden = true;
         newYearCard.hidden = false;
 
@@ -352,6 +693,7 @@ celebrationClose.addEventListener("click", () => {
 
     } else {
         // After New Year, both countdowns return.
+
         christmasCard.hidden = false;
         newYearCard.hidden = false;
 
