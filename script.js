@@ -1,4 +1,3 @@
-
 /*
 ==================================================
 PROYECTO: CUENTA ATRÁS OFFICETECH
@@ -14,40 +13,21 @@ const countdownView = document.getElementById("countdown-view");
 const countdownGrid = document.getElementById("countdown-grid");
 const christmasCard = document.getElementById("card-christmas");
 const newYearCard = document.getElementById("card-newyear");
-
 const overlay = document.getElementById("celebration-overlay");
 const particles = document.getElementById("celebration-particles");
-
 const celebrationIcon = document.getElementById("celebration-icon");
 const celebrationTitle = document.getElementById("celebration-title");
 const celebrationYear = document.getElementById("celebration-year");
 const celebrationMessage = document.getElementById("celebration-message");
 const celebrationClose = document.getElementById("celebration-close");
-
 const fireworksCanvas = document.getElementById("fireworks-canvas");
 const fireworksContext = fireworksCanvas.getContext("2d");
 
 const pad = value => String(value).padStart(2, "0");
-
-const dateKey = (kind, year) =>
-    `officetech-${kind}-celebrated-${year}`;
-
-const testCelebration =
-    new URLSearchParams(window.location.search).get("celebration");
+const dateKey = (kind, year) => `officetech-${kind}-celebrated-${year}`;
+const testCelebration = new URLSearchParams(window.location.search).get("celebration");
 
 let currentCelebrationIsTest = false;
-
-/*
-  CONTROL DEL CICLO DE CELEBRACIONES
-
-  afterChristmas:
-  Mantiene oculta la tarjeta de Navidad después de CONTINUAR.
-
-  finishedAfterNewYear:
-  Impide que las cuentas atrás vuelvan a aparecer después
-  de finalizar la celebración de Año Nuevo.
-*/
-
 let afterChristmas = false;
 let finishedAfterNewYear = false;
 
@@ -55,22 +35,14 @@ let finishedAfterNewYear = false;
 
 let fireworksAnimation = null;
 let fireworksRunning = false;
-let lastFireworkLaunch = 0;
-let nextFireworkDelay = 0;
-
-let rockets = [];
+let lastFrame = 0;
+let launchTimer = 0;
 let sparks = [];
+let flashes = [];
 
-const fireworkColors = [
-    "#FFD76A",
-    "#FFF2B0",
-    "#FFFFFF",
-    "#FFAD55",
-    "#9BD7FF",
-    "#FF7777",
-    "#85FFD0",
-    "#D69BFF"
-];
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const clusterColors = ["#FF4F8B", "#C8FF4A", "#BFE4FF", "#FFD23F", "#FF3B4E", "#B57BFF"];
+const bigColors = ["#FFFFFF", "#FFFFFF", "#FFE9C4", "#FFD08A", "#FFB8A8"];
 
 /* AÑO ACTUAL */
 
@@ -82,35 +54,19 @@ document.getElementById("current-year").textContent =
 function getNextChristmas(now) {
     const year = now.getFullYear();
     const christmas = new Date(year, 11, 25, 0, 0, 0);
-
-    if (now < christmas) {
-        return christmas;
-    }
-
-    return new Date(year + 1, 11, 25, 0, 0, 0);
+    return now < christmas ? christmas : new Date(year + 1, 11, 25, 0, 0, 0);
 }
 
 function getNextNewYear(now) {
     const year = now.getFullYear();
     const newYear = new Date(year, 0, 1, 0, 0, 0);
-
-    if (now < newYear) {
-        return newYear;
-    }
-
-    return new Date(year + 1, 0, 1, 0, 0, 0);
+    return now < newYear ? newYear : new Date(year + 1, 0, 1, 0, 0, 0);
 }
 
 /* CÁLCULO DE LA CUENTA ATRÁS */
 
 function updateTimer(prefix, target) {
-    const now = new Date();
-
-    const difference = Math.max(
-        0,
-        target.getTime() - now.getTime()
-    );
-
+    const difference = Math.max(0, target.getTime() - Date.now());
     const totalSeconds = Math.floor(difference / 1000);
 
     const days = Math.floor(totalSeconds / 86400);
@@ -135,33 +91,12 @@ function createSnow() {
         const flake = document.createElement("span");
 
         flake.className = "snowflake";
-        flake.textContent =
-            flakes[Math.floor(Math.random() * flakes.length)];
-
-        flake.style.setProperty(
-            "--left",
-            `${Math.random() * 100}%`
-        );
-
-        flake.style.setProperty(
-            "--size",
-            `${10 + Math.random() * 22}px`
-        );
-
-        flake.style.setProperty(
-            "--duration",
-            `${6 + Math.random() * 9}s`
-        );
-
-        flake.style.setProperty(
-            "--delay",
-            `${-Math.random() * 15}s`
-        );
-
-        flake.style.setProperty(
-            "--drift",
-            `${-70 + Math.random() * 140}px`
-        );
+        flake.textContent = pick(flakes);
+        flake.style.setProperty("--left", `${Math.random() * 100}%`);
+        flake.style.setProperty("--size", `${10 + Math.random() * 22}px`);
+        flake.style.setProperty("--duration", `${6 + Math.random() * 9}s`);
+        flake.style.setProperty("--delay", `${-Math.random() * 15}s`);
+        flake.style.setProperty("--drift", `${-70 + Math.random() * 140}px`);
 
         particles.appendChild(flake);
     }
@@ -170,196 +105,46 @@ function createSnow() {
 /* FUEGOS ARTIFICIALES DE AÑO NUEVO */
 
 function resizeFireworksCanvas() {
-    const rect = overlay.getBoundingClientRect();
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
 
-    fireworksCanvas.width = Math.round(rect.width * pixelRatio);
-    fireworksCanvas.height = Math.round(rect.height * pixelRatio);
-
-    fireworksCanvas.style.width = `${rect.width}px`;
-    fireworksCanvas.style.height = `${rect.height}px`;
-
-    fireworksContext.setTransform(
-        pixelRatio,
-        0,
-        0,
-        pixelRatio,
-        0,
-        0
-    );
+    fireworksCanvas.width = Math.round(overlay.clientWidth * ratio);
+    fireworksCanvas.height = Math.round(overlay.clientHeight * ratio);
+    fireworksContext.setTransform(ratio, 0, 0, ratio, 0, 0);
 }
 
-function launchRocket() {
-    const width = overlay.clientWidth;
-    const height = overlay.clientHeight;
+/* big = explosión grande con rayos; si no, racimo de color */
+function burst(x, y, big) {
+    const scale = Math.min(overlay.clientWidth, overlay.clientHeight) / 750;
+    const color = big ? null : pick(clusterColors);
+    const amount = big ? 340 : 130;
+    const power = (big ? 31 : 12) * scale;
 
-    const startX = width * (0.12 + Math.random() * 0.76);
-    const startY = height + 15;
-
-    const targetX = width * (0.15 + Math.random() * 0.70);
-    const targetY = height * (0.15 + Math.random() * 0.48);
-
-    const color =
-        fireworkColors[
-            Math.floor(Math.random() * fireworkColors.length)
-        ];
-
-    rockets.push({
-        x: startX,
-        y: startY,
-        startX,
-        startY,
-        targetX,
-        targetY,
-        progress: 0,
-        speed: 0.009 + Math.random() * 0.004,
-        color,
-        trail: []
+    flashes.push({
+        x,
+        y,
+        radius: (big ? 160 : 105) * scale,
+        alpha: 1,
+        color: color || "#FFE2B8"
     });
-}
-
-function explodeRocket(rocket) {
-    const amount = 65 + Math.floor(Math.random() * 35);
-
-    const mainColor = rocket.color;
-    const secondaryColor =
-        fireworkColors[
-            Math.floor(Math.random() * fireworkColors.length)
-        ];
-
-    const baseSpeed = 1.5 + Math.random() * 2.2;
 
     for (let i = 0; i < amount; i++) {
-        const angle =
-            (Math.PI * 2 * i) / amount +
-            (Math.random() - 0.5) * 0.12;
-
-        const speed =
-            baseSpeed * (0.55 + Math.random() * 1.1);
-
-        const useSecondary = Math.random() > 0.72;
-
-        sparks.push({
-            x: rocket.x,
-            y: rocket.y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            gravity: 0.025 + Math.random() * 0.025,
-            friction: 0.985 + Math.random() * 0.008,
-            alpha: 1,
-            decay: 0.007 + Math.random() * 0.009,
-            size: 1 + Math.random() * 1.8,
-            color: useSecondary ? secondaryColor : mainColor,
-            trail: [],
-            trailLength: 3 + Math.floor(Math.random() * 4)
-        });
-    }
-
-    for (let i = 0; i < 9; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = 0.5 + Math.random() * 1.5;
+        const spread = Math.sqrt(Math.random());
+        const speed = power * (big ? 0.35 + 0.65 * spread : spread);
+        const size = big ? 1.1 + Math.random() * 1.3 : 2 + Math.random() * 2.2;
 
         sparks.push({
-            x: rocket.x,
-            y: rocket.y,
+            x,
+            y,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
-            gravity: 0.015,
-            friction: 0.98,
             alpha: 1,
-            decay: 0.025,
-            size: 1.5 + Math.random(),
-            color: "#FFFFFF",
-            trail: [],
-            trailLength: 2
+            decay: 0.007 + Math.random() * 0.008,
+            size: size * Math.max(scale, 0.7),
+            color: color || pick(bigColors),
+            streak: big
         });
     }
-}
-
-function drawRocket(rocket) {
-    const ctx = fireworksContext;
-
-    rocket.trail.push({
-        x: rocket.x,
-        y: rocket.y
-    });
-
-    if (rocket.trail.length > 9) {
-        rocket.trail.shift();
-    }
-
-    ctx.save();
-
-    for (let i = 0; i < rocket.trail.length; i++) {
-        const point = rocket.trail[i];
-        const alpha = (i / rocket.trail.length) * 0.65;
-
-        ctx.beginPath();
-        ctx.arc(point.x, point.y, 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = rocket.color;
-        ctx.globalAlpha = alpha;
-        ctx.fill();
-    }
-
-    ctx.globalAlpha = 1;
-    ctx.shadowBlur = 15;
-    ctx.shadowColor = rocket.color;
-    ctx.fillStyle = "#FFFFFF";
-
-    ctx.beginPath();
-    ctx.arc(rocket.x, rocket.y, 2.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-}
-
-function drawSpark(spark) {
-    const ctx = fireworksContext;
-
-    spark.trail.push({
-        x: spark.x,
-        y: spark.y
-    });
-
-    if (spark.trail.length > spark.trailLength) {
-        spark.trail.shift();
-    }
-
-    ctx.save();
-
-    if (spark.trail.length > 1) {
-        ctx.beginPath();
-        ctx.moveTo(spark.trail[0].x, spark.trail[0].y);
-
-        for (let i = 1; i < spark.trail.length; i++) {
-            ctx.lineTo(
-                spark.trail[i].x,
-                spark.trail[i].y
-            );
-        }
-
-        ctx.strokeStyle = spark.color;
-        ctx.globalAlpha = spark.alpha * 0.45;
-        ctx.lineWidth = spark.size * 0.8;
-        ctx.stroke();
-    }
-
-    ctx.beginPath();
-    ctx.arc(
-        spark.x,
-        spark.y,
-        spark.size,
-        0,
-        Math.PI * 2
-    );
-
-    ctx.globalAlpha = spark.alpha;
-    ctx.fillStyle = spark.color;
-    ctx.shadowBlur = 9;
-    ctx.shadowColor = spark.color;
-    ctx.fill();
-
-    ctx.restore();
 }
 
 function animateFireworks(timestamp) {
@@ -367,110 +152,109 @@ function animateFireworks(timestamp) {
         return;
     }
 
+    const step = lastFrame ? Math.min((timestamp - lastFrame) / 16.67, 3) : 1;
+    lastFrame = timestamp;
+
+    const ctx = fireworksContext;
     const width = overlay.clientWidth;
     const height = overlay.clientHeight;
-    const ctx = fireworksContext;
 
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    /* Desvanece lo anterior para dejar estelas */
     ctx.globalCompositeOperation = "destination-out";
-    ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = `rgba(0, 0, 0, ${1 - Math.pow(0.76, step)})`;
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = "lighter";
 
-    ctx.fillRect(
-        0,
-        0,
-        fireworksCanvas.width,
-        fireworksCanvas.height
-    );
+    launchTimer -= step;
 
-    ctx.restore();
+    if (launchTimer <= 0) {
+        burst(width * (0.15 + Math.random() * 0.7), height * (0.15 + Math.random() * 0.4), true);
 
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const clusters = 1 + Math.floor(Math.random() * 2);
 
-    ctx.setTransform(
-        pixelRatio,
-        0,
-        0,
-        pixelRatio,
-        0,
-        0
-    );
+        for (let i = 0; i < clusters; i++) {
+            burst(width * (0.08 + Math.random() * 0.84), height * (0.1 + Math.random() * 0.6), false);
+        }
 
-    if (timestamp - lastFireworkLaunch > nextFireworkDelay) {
-        launchRocket();
-
-        lastFireworkLaunch = timestamp;
-        nextFireworkDelay = 650 + Math.random() * 950;
+        launchTimer = 55 + Math.random() * 30;
     }
 
-    for (let i = rockets.length - 1; i >= 0; i--) {
-        const rocket = rockets[i];
+    for (let i = flashes.length - 1; i >= 0; i--) {
+        const flash = flashes[i];
+        const glow = ctx.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, flash.radius);
 
-        rocket.progress += rocket.speed;
+        glow.addColorStop(0, "#FFFFFF");
+        glow.addColorStop(0.2, flash.color);
+        glow.addColorStop(1, "transparent");
 
-        const progress = Math.min(rocket.progress, 1);
-        const eased = 1 - Math.pow(1 - progress, 1.5);
+        ctx.globalAlpha = Math.max(flash.alpha, 0) * 0.8;
+        ctx.fillStyle = glow;
+        ctx.fillRect(flash.x - flash.radius, flash.y - flash.radius, flash.radius * 2, flash.radius * 2);
 
-        rocket.x =
-            rocket.startX +
-            (rocket.targetX - rocket.startX) * eased;
+        flash.alpha -= 0.09 * step;
 
-        rocket.y =
-            rocket.startY +
-            (rocket.targetY - rocket.startY) * eased;
-
-        drawRocket(rocket);
-
-        if (rocket.progress >= 1) {
-            explodeRocket(rocket);
-            rockets.splice(i, 1);
+        if (flash.alpha <= 0) {
+            flashes.splice(i, 1);
         }
     }
+
+    ctx.lineCap = "round";
 
     for (let i = sparks.length - 1; i >= 0; i--) {
         const spark = sparks[i];
+        const oldX = spark.x;
+        const oldY = spark.y;
+        const drag = Math.pow(0.93, step);
 
-        spark.x += spark.vx;
-        spark.y += spark.vy;
+        spark.vx *= drag;
+        spark.vy = spark.vy * drag + 0.05 * step;
+        spark.x += spark.vx * step;
+        spark.y += spark.vy * step;
+        spark.alpha -= spark.decay * step;
 
-        spark.vx *= spark.friction;
-        spark.vy *= spark.friction;
-        spark.vy += spark.gravity;
-
-        spark.alpha -= spark.decay;
-
-        drawSpark(spark);
-
-        if (
-            spark.alpha <= 0 ||
-            spark.x < -50 ||
-            spark.x > width + 50 ||
-            spark.y > height + 50
-        ) {
+        if (spark.alpha <= 0) {
             sparks.splice(i, 1);
+            continue;
         }
+
+        /* Parpadeo al apagarse */
+        if (spark.alpha < 0.55 && Math.random() < 0.35) {
+            continue;
+        }
+
+        ctx.globalAlpha = Math.min(1, spark.alpha * 1.4);
+
+        if (spark.streak) {
+            ctx.strokeStyle = spark.color;
+            ctx.lineWidth = spark.size;
+            ctx.beginPath();
+            ctx.moveTo(oldX, oldY);
+            ctx.lineTo(spark.x, spark.y);
+            ctx.stroke();
+        }
+
+        ctx.fillStyle = spark.color;
+        ctx.beginPath();
+        ctx.arc(spark.x, spark.y, spark.size, 0, Math.PI * 2);
+        ctx.fill();
     }
 
-    fireworksAnimation =
-        requestAnimationFrame(animateFireworks);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+
+    fireworksAnimation = requestAnimationFrame(animateFireworks);
 }
 
 function createFireworks() {
     stopFireworks();
-
     particles.replaceChildren();
-
     resizeFireworksCanvas();
 
-    rockets = [];
-    sparks = [];
-
     fireworksRunning = true;
-    lastFireworkLaunch = 0;
-    nextFireworkDelay = 300;
-
-    fireworksAnimation =
-        requestAnimationFrame(animateFireworks);
+    lastFrame = 0;
+    launchTimer = 0;
+    fireworksAnimation = requestAnimationFrame(animateFireworks);
 }
 
 function stopFireworks() {
@@ -481,17 +265,11 @@ function stopFireworks() {
         fireworksAnimation = null;
     }
 
-    rockets = [];
     sparks = [];
+    flashes = [];
 
     fireworksContext.setTransform(1, 0, 0, 1, 0, 0);
-
-    fireworksContext.clearRect(
-        0,
-        0,
-        fireworksCanvas.width,
-        fireworksCanvas.height
-    );
+    fireworksContext.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
 }
 
 window.addEventListener("resize", () => {
@@ -504,17 +282,11 @@ window.addEventListener("resize", () => {
 
 function showCelebration(type, year, isTest = false) {
     currentCelebrationIsTest = isTest;
-
     countdownView.hidden = true;
     overlay.hidden = false;
-
     stopFireworks();
 
-    overlay.classList.remove(
-        "christmas-theme",
-        "newyear-theme"
-    );
-
+    overlay.classList.remove("christmas-theme", "newyear-theme");
     celebrationYear.hidden = true;
     celebrationYear.textContent = "";
 
@@ -523,29 +295,20 @@ function showCelebration(type, year, isTest = false) {
 
     if (type === "christmas") {
         overlay.classList.add("christmas-theme");
-
-        celebrationIcon.textContent = "🎄";
+        celebrationIcon.innerHTML = `<img src="assets/officetech.webp.png" alt="Christmas">`;
         celebrationTitle.textContent = "¡FELIZ NAVIDAD!";
-
         celebrationMessage.textContent =
             "Os deseamos alegría, paz y felicidad. Que esta temporada esté llena de momentos inolvidables para todos.";
-
         celebrationClose.textContent = "CONTINUAR";
-
         createSnow();
-
     } else {
         overlay.classList.add("newyear-theme");
-
-        celebrationIcon.textContent = "🎆";
+        celebrationIcon.innerHTML = `<img src="assets/officetech.webp.png" alt="Christmas">`;
         celebrationTitle.textContent = "¡FELIZ AÑO NUEVO!";
-
         celebrationYear.textContent = year;
         celebrationYear.hidden = false;
-
         celebrationMessage.textContent =
             "Comienza un nuevo capítulo. Que este año esté lleno de éxitos, innovación y nuevas oportunidades.";
-
         createFireworks();
     }
 
@@ -574,33 +337,23 @@ function markCelebrated(type, year) {
 /* LÓGICA PRINCIPAL DE LAS CUENTAS ATRÁS */
 
 function renderCountdowns() {
-    // No reiniciar la página después de finalizar Año Nuevo.
-
     if (finishedAfterNewYear) {
         return;
     }
 
     const now = new Date();
-
     const year = now.getFullYear();
     const month = now.getMonth();
     const day = now.getDate();
 
     // Celebración de Navidad: 25 de diciembre.
-
-    if (
-        month === 11 &&
-        day === 25 &&
-        !wasCelebrated("christmas", year)
-    ) {
+    if (month === 11 && day === 25 && !wasCelebrated("christmas", year)) {
         showCelebration("christmas", year);
         return;
     }
 
     // Navidad permanece oculta después de su celebración.
-
-    const christmasIsOver =
-        afterChristmas || (month === 11 && day >= 25);
+    const christmasIsOver = afterChristmas || (month === 11 && day >= 25);
 
     if (christmasIsOver) {
         christmasCard.hidden = true;
@@ -611,18 +364,10 @@ function renderCountdowns() {
     }
 
     // Celebración de Año Nuevo: 1 de enero.
-
-    if (
-        month === 0 &&
-        day === 1 &&
-        !wasCelebrated("newyear", year)
-    ) {
+    if (month === 0 && day === 1 && !wasCelebrated("newyear", year)) {
         showCelebration("newyear", year);
         return;
     }
-
-    // A partir del 2 de enero, ambas cuentas atrás vuelven
-    // a mostrarse al cargar la página normalmente.
 
     if (month === 0 && day > 1 && !afterChristmas) {
         christmasCard.hidden = false;
@@ -630,14 +375,11 @@ function renderCountdowns() {
         countdownGrid.classList.remove("single");
     }
 
-    // Mantener actualizados ambos contadores.
-
     updateTimer("christmas", getNextChristmas(now));
     updateTimer("newyear", getNextNewYear(now));
 
     document.getElementById("christmas-message").textContent =
         "¡La cuenta atrás ha comenzado!";
-
     document.getElementById("newyear-message").textContent =
         "¡Un nuevo comienzo está por llegar!";
 }
@@ -653,85 +395,46 @@ celebrationClose.addEventListener("click", () => {
     }
 
     stopFireworks();
-
     overlay.hidden = true;
     particles.replaceChildren();
-
     currentCelebrationIsTest = false;
 
     if (type === "christmas") {
-        /*
-          DESPUÉS DE NAVIDAD:
-          Ocultar definitivamente la tarjeta de Navidad
-          durante esta sesión y dejar activa la cuenta atrás
-          de Año Nuevo.
-        */
-
         afterChristmas = true;
-
         countdownView.hidden = false;
-
         christmasCard.hidden = true;
         newYearCard.hidden = false;
-
         countdownGrid.classList.add("single");
-
         renderCountdowns();
-
     } else {
-        /*
-          DESPUÉS DE AÑO NUEVO:
-          Finalizar la experiencia.
-          No volver a mostrar ninguna cuenta atrás.
-        */
-
         finishedAfterNewYear = true;
-
         countdownView.hidden = true;
-
         christmasCard.hidden = true;
         newYearCard.hidden = true;
-
         countdownGrid.classList.remove("single");
     }
 });
 
 /* BOTÓN DE PANTALLA COMPLETA */
 
-document.getElementById("fullscreen-button").addEventListener(
-    "click",
-    async () => {
-        try {
-            if (!document.fullscreenElement) {
-                await document.documentElement.requestFullscreen();
-            } else {
-                await document.exitFullscreen();
-            }
-        } catch (error) {
-            console.warn(
-                "La pantalla completa no está disponible en este navegador.",
-                error
-            );
+document.getElementById("fullscreen-button").addEventListener("click", async () => {
+    try {
+        if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+        } else {
+            await document.exitFullscreen();
         }
+    } catch (error) {
+        console.warn("La pantalla completa no está disponible en este navegador.", error);
     }
-);
+});
 
 /* MODO DE PRUEBA */
 
 if (testCelebration === "christmas") {
-    showCelebration(
-        "christmas",
-        new Date().getFullYear(),
-        true
-    );
-
+    showCelebration("christmas", new Date().getFullYear(), true);
 } else if (testCelebration === "newyear") {
-    showCelebration(
-        "newyear",
-        new Date().getFullYear() + 1,
-        true
-    );
-
+    showCelebration("newyear", new Date().getFullYear() + 1, true);
 } else {
     renderCountdowns();
 }
